@@ -66,47 +66,87 @@ platform :android do
     )
   end
 
-  # Reads version from pubspec.yaml, prompts or auto-increments, updates pubspec.yaml in-place
-  def get_target_build_number(options)
-    flutter_root = find_flutter_root
-    pubspec_path = File.join(flutter_root, "pubspec.yaml")
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Automatic Version & Build Number Manager
+  # ─────────────────────────────────────────────────────────────────────────────
 
-    unless File.exist?(pubspec_path)
-      UI.user_error!("pubspec.yaml not found at #{pubspec_path}")
+  # Computes the next version name adhering to:
+  # 1.0.1 -> 1.0.2 ... 1.0.20 -> 1.1.1 -> 1.1.2 ... 1.1.20 -> 1.2.1 ...
+  def calculate_next_version_name(current_version_name)
+    parts = current_version_name.to_s.split(".").map(&:to_i)
+    major = parts[0] || 1
+    minor = parts[1] || 0
+    patch = parts[2] || 0
+
+    next_patch = patch + 1
+    next_minor = minor
+    next_major = major
+
+    # Roll over to next minor once patch exceeds 20
+    if next_patch > 20
+      next_patch = 1
+      next_minor = minor + 1
+      if next_minor > 20
+        next_minor = 0
+        next_major = major + 1
+      end
     end
+
+    "#{next_major}.#{next_minor}.#{next_patch}"
+  end
+
+  def get_target_version_and_build(options)
+    root_dir = File.expand_path("../..", __dir__)
+    pubspec_path = File.join(root_dir, "pubspec.yaml")
+    UI.user_error!("pubspec.yaml not found at #{pubspec_path}") unless File.exist?(pubspec_path)
 
     content = File.read(pubspec_path)
     match = content.match(/^version:\s*([^\s+]+)\+(\d+)/)
+    UI.user_error!("Could not parse version in #{pubspec_path}") unless match
 
-    unless match
-      UI.user_error!("Could not parse valid 'version: <version_name>+<build_number>' from pubspec.yaml")
-    end
-
-    version_name = match[1]
+    current_version_name = match[1]
     current_build = match[2].to_i
 
-    target_build = if options[:build_number] || options[:version_code]
-                     (options[:build_number] || options[:version_code]).to_i
-                   elsif UI.interactive?
-                     input = UI.input("Enter build number (default: #{current_build + 1}):")
-                     input.to_s.strip.empty? ? (current_build + 1) : input.to_i
-                   else
-                     current_build + 1
-                   end
+    # Compute default next values
+    default_next_version_name = calculate_next_version_name(current_version_name)
+    next_build = current_build + 1
 
-    if target_build <= current_build && !options[:force]
-      UI.important("⚠️ Note: Target build number (#{target_build}) is <= current build (#{current_build}).")
+    target_build = if options[:build_number]
+      options[:build_number].to_i
+    elsif options[:version_code]
+      options[:version_code].to_i
+    elsif UI.interactive? && !options[:non_interactive]
+      prompt_val = UI.input("Enter build number (current: #{current_build}, default: #{next_build}):").strip
+      prompt_val.empty? ? next_build : prompt_val.to_i
+    else
+      next_build
     end
 
-    new_version_string = "#{version_name}+#{target_build}"
-    updated_content = content.sub(/^version:\s*([^\s+]+)\+(\d+)/, "version: #{new_version_string}")
+    target_build = next_build if target_build.nil? || target_build <= 0
 
+    target_version_name = if options[:version_name]
+      options[:version_name].to_s.strip
+    elsif options[:version]
+      options[:version].to_s.strip
+    elsif UI.interactive? && !options[:non_interactive]
+      prompt_val = UI.input("Enter version name (current: #{current_version_name}, default: #{default_next_version_name}):").strip
+      prompt_val.empty? ? default_next_version_name : prompt_val
+    else
+      default_next_version_name
+    end
+
+    # Update pubspec.yaml in-place
+    new_version_line = "version: #{target_version_name}+#{target_build}"
+    updated_content = content.sub(/^version:\s*[^\s+]+(?:\+\d+)?/, new_version_line)
     File.write(pubspec_path, updated_content)
 
-    UI.message("Current version: #{version_name}+#{current_build}")
-    UI.success("Updated pubspec.yaml: #{new_version_string}")
+    UI.success("📌 Updated pubspec.yaml version to #{target_version_name}+#{target_build}")
+    [target_build, target_version_name]
+  end
 
-    target_build
+  def get_target_build_number(options)
+    build_num, _ = get_target_version_and_build(options)
+    build_num
   end
 
   # Builds release AAB using Flutter CLI from the project root

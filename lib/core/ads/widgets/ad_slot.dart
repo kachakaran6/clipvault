@@ -34,12 +34,18 @@ class AdSlot extends ConsumerStatefulWidget {
   ConsumerState<AdSlot> createState() => _AdSlotState();
 }
 
-class _AdSlotState extends ConsumerState<AdSlot> with SingleTickerProviderStateMixin {
+class _AdSlotState extends ConsumerState<AdSlot>
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   NativeAd? _nativeAd;
   bool _isLoaded = false;
   bool _hasFailed = false;
+  int _retryCount = 0;
   DateTime? _lastLoadedTime;
   late final AnimationController _shimmerController;
+  static int _activeLoadCount = 0;
 
   @override
   void initState() {
@@ -66,15 +72,33 @@ class _AdSlotState extends ConsumerState<AdSlot> with SingleTickerProviderStateM
     await adService.ensureInitialized();
     if (!mounted) return;
 
+    // Stagger concurrent requests to prevent AdMob thundering herd / dropping requests
+    final delayMs = (_activeLoadCount * 300).clamp(0, 1500);
+    _activeLoadCount++;
+    if (delayMs > 0) {
+      await Future.delayed(Duration(milliseconds: delayMs));
+    }
+    if (!mounted) {
+      if (_activeLoadCount > 0) _activeLoadCount--;
+      return;
+    }
+
     _loadNativeAdWithId(AdConfig.nativeAdUnitId, isFallback: false);
   }
 
   void _loadNativeAdWithId(String adUnitId, {required bool isFallback}) {
     final adsEnabled = ref.read(adsEnabledProvider);
-    if (!adsEnabled) return;
+    if (!adsEnabled) {
+      if (_activeLoadCount > 0) _activeLoadCount--;
+      return;
+    }
 
     _nativeAd?.dispose();
     _nativeAd = null;
+
+    if (!_shimmerController.isAnimating && !_isLoaded) {
+      _shimmerController.repeat();
+    }
 
     _nativeAd = NativeAd(
       adUnitId: adUnitId,
@@ -88,16 +112,22 @@ class _AdSlotState extends ConsumerState<AdSlot> with SingleTickerProviderStateM
       ),
       listener: NativeAdListener(
         onAdLoaded: (ad) {
+          if (_activeLoadCount > 0) _activeLoadCount--;
           if (!mounted) return;
+          // Stop continuous shimmer ticker immediately to eliminate frame lag
+          _shimmerController.stop();
           setState(() {
             _isLoaded = true;
             _hasFailed = false;
+            _retryCount = 0;
             _lastLoadedTime = DateTime.now();
           });
         },
         onAdFailedToLoad: (ad, error) {
+          if (_activeLoadCount > 0) _activeLoadCount--;
           debugPrint('[AdSlot] Native ad failed to load ($adUnitId): ${error.code} ${error.message}');
           ad.dispose();
+          _nativeAd = null;
           if (!mounted) return;
 
           // In debug mode only, fallback to test ad unit
@@ -108,14 +138,31 @@ class _AdSlotState extends ConsumerState<AdSlot> with SingleTickerProviderStateM
             return;
           }
 
+          // Stop shimmer ticker during retry wait to prevent burning frames
+          _shimmerController.stop();
+
+          // Intelligent retry with exponential backoff (up to 3 retries)
+          if (_retryCount < 3) {
+            _retryCount++;
+            final retryDelay = Duration(seconds: _retryCount * 3);
+            debugPrint('[AdSlot] Scheduling retry $_retryCount/3 in ${retryDelay.inSeconds}s');
+            Future.delayed(retryDelay, () {
+              if (mounted && !_isLoaded && ref.read(adsEnabledProvider)) {
+                _loadNativeAd();
+              }
+            });
+            return;
+          }
+
           setState(() {
             _isLoaded = false;
             _hasFailed = true;
           });
 
-          // Retry loading after 30 seconds
+          // Long backoff retry after 30 seconds
           Future.delayed(const Duration(seconds: 30), () {
             if (mounted && !_isLoaded && ref.read(adsEnabledProvider)) {
+              _retryCount = 0;
               _loadNativeAd();
             }
           });
@@ -176,6 +223,7 @@ class _AdSlotState extends ConsumerState<AdSlot> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final adsEnabled = ref.watch(adsEnabledProvider);
     if (!adsEnabled || _hasFailed) {
       return const SizedBox.shrink();

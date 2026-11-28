@@ -159,7 +159,10 @@ class DownloadDetailScreen extends ConsumerWidget {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              // ─── Prominent Top Native Ad (Visible across all states) ───────
+              const NativeAdCard(height: 260),
+
+              const SizedBox(height: 24),
 
               // Progress Section
               Center(
@@ -280,12 +283,6 @@ class DownloadDetailScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                        ),
-
-                        // Sleek Native Ad while download is active
-                        const Padding(
-                          padding: EdgeInsets.only(top: 20),
-                          child: NativeAdCard(height: 260),
                         ),
                       ] else if (hasError) ...[
                         Text(
