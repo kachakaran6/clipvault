@@ -627,6 +627,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
           const SizedBox(height: 32),
 
+          // ─── Ad Above Progress Circle (when downloading) ─────────────────
+          if (activeDownload.isDownloading) ...[
+            NativeAdCard(
+              height: 220,
+              onRemoveAdsTap: () => setState(() => _currentTab = 3),
+            ),
+            const SizedBox(height: 16),
+          ],
+
           // ─── 3) Save Orb Hero Control (A3: 32dp above, 24dp below) ────────
           Center(
             child: SaveOrb(

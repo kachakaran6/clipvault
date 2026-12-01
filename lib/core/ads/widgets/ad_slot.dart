@@ -35,7 +35,7 @@ class AdSlot extends ConsumerStatefulWidget {
 }
 
 class _AdSlotState extends ConsumerState<AdSlot>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -44,17 +44,11 @@ class _AdSlotState extends ConsumerState<AdSlot>
   bool _hasFailed = false;
   int _retryCount = 0;
   DateTime? _lastLoadedTime;
-  late final AnimationController _shimmerController;
   static int _activeLoadCount = 0;
 
   @override
   void initState() {
     super.initState();
-    _shimmerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat();
-
     _loadNativeAd();
   }
 
@@ -96,10 +90,6 @@ class _AdSlotState extends ConsumerState<AdSlot>
     _nativeAd?.dispose();
     _nativeAd = null;
 
-    if (!_shimmerController.isAnimating && !_isLoaded) {
-      _shimmerController.repeat();
-    }
-
     _nativeAd = NativeAd(
       adUnitId: adUnitId,
       factoryId: AdConfig.nativeAdFactoryId,
@@ -114,8 +104,6 @@ class _AdSlotState extends ConsumerState<AdSlot>
         onAdLoaded: (ad) {
           if (_activeLoadCount > 0) _activeLoadCount--;
           if (!mounted) return;
-          // Stop continuous shimmer ticker immediately to eliminate frame lag
-          _shimmerController.stop();
           setState(() {
             _isLoaded = true;
             _hasFailed = false;
@@ -137,9 +125,6 @@ class _AdSlotState extends ConsumerState<AdSlot>
             _loadNativeAdWithId(fallbackId, isFallback: true);
             return;
           }
-
-          // Stop shimmer ticker during retry wait to prevent burning frames
-          _shimmerController.stop();
 
           // Intelligent retry with exponential backoff (up to 3 retries)
           if (_retryCount < 3) {
@@ -173,7 +158,6 @@ class _AdSlotState extends ConsumerState<AdSlot>
 
   @override
   void dispose() {
-    _shimmerController.dispose();
     _nativeAd?.dispose();
     _nativeAd = null;
     super.dispose();
@@ -225,7 +209,7 @@ class _AdSlotState extends ConsumerState<AdSlot>
   Widget build(BuildContext context) {
     super.build(context);
     final adsEnabled = ref.watch(adsEnabledProvider);
-    if (!adsEnabled || _hasFailed) {
+    if (!adsEnabled || _hasFailed || !_isLoaded || _nativeAd == null) {
       return const SizedBox.shrink();
     }
 
@@ -239,17 +223,12 @@ class _AdSlotState extends ConsumerState<AdSlot>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Ad content container (reserved height prevents layout shifts)
+            // Ad content container
             SizedBox(
               height: widget.height,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: _isLoaded && _nativeAd != null
-                    ? ClipRRect(
-                        borderRadius: AppRadii.r20,
-                        child: AdWidget(ad: _nativeAd!),
-                      )
-                    : _buildSkeletonShimmer(context),
+              child: ClipRRect(
+                borderRadius: AppRadii.r20,
+                child: AdWidget(ad: _nativeAd!),
               ),
             ),
 
@@ -313,103 +292,6 @@ class _AdSlotState extends ConsumerState<AdSlot>
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildSkeletonShimmer(BuildContext context) {
-    final colors = AppColors.of(context);
-    final baseColor = colors.surface;
-    final highlightColor = colors.surfaceAlt;
-
-    return AnimatedBuilder(
-      animation: _shimmerController,
-      builder: (context, child) {
-        return Container(
-          decoration: BoxDecoration(
-            color: baseColor,
-            borderRadius: AppRadii.r20,
-            border: Border.all(
-              color: colors.outline.withValues(alpha: 0.5),
-              width: 1,
-            ),
-          ),
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header row placeholder: Badge + Title + Advertiser
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: highlightColor,
-                      borderRadius: AppRadii.r12,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 32,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: highlightColor,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: double.infinity,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: highlightColor,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Body line placeholder
-              Container(
-                width: double.infinity,
-                height: 11,
-                decoration: BoxDecoration(
-                  color: highlightColor,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(height: 8),
-              // Media / Image placeholder (expanded to fill remaining space responsively)
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: highlightColor,
-                    borderRadius: AppRadii.r14,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              // Call to Action button placeholder
-              Container(
-                width: double.infinity,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: highlightColor,
-                  borderRadius: AppRadii.r14,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }
