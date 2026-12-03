@@ -10,7 +10,6 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/category_badge.dart';
-import '../../../core/widgets/quality_chip.dart';
 import '../../compliance/presentation/authorization_selector_sheet.dart';
 import '../../compliance/presentation/policy_consent_dialog.dart';
 import '../../downloads/presentation/download_controller.dart';
@@ -35,11 +34,10 @@ class VideoDetailsSheet extends ConsumerStatefulWidget {
   const VideoDetailsSheet({super.key, required this.video});
 
   static Future<void> show(BuildContext context, VideoInspectionResult video) {
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => VideoDetailsSheet(video: video),
+    return Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => VideoDetailsSheet(video: video),
+      ),
     );
   }
 
@@ -173,62 +171,48 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
         ? Formatters.formatBytes(_selectedOption.fileSizeBytes!)
         : null;
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.82,
-      minChildSize: 0.5,
-      maxChildSize: 0.95,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: AppRadii.sheetTop,
-            border: Border.all(color: colors.outline, width: 1.0),
-          ),
-          child: Stack(
-            children: [
-              // Soft gradient behind header
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 180,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: AppRadii.sheetTop,
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        categoryColor.withValues(alpha: 0.14),
-                        categoryColor.withValues(alpha: 0.02),
-                        Colors.transparent,
-                      ],
-                    ),
+    return Scaffold(
+      backgroundColor: colors.background,
+      appBar: AppBar(
+        backgroundColor: colors.background,
+        elevation: 0,
+        title: Text(
+          'Media Options',
+          style: AppTypography.title(context),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Soft gradient behind header
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 180,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      categoryColor.withValues(alpha: 0.14),
+                      categoryColor.withValues(alpha: 0.02),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
+            ),
 
-              Column(
-                children: [
-                  // Drag Handle
-                  Center(
-                    child: Container(
-                      margin: const EdgeInsets.only(top: 12, bottom: 8),
-                      width: 44,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: colors.outline,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                  ),
-
-                  Expanded(
-                    child: ListView(
-                      controller: scrollController,
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                      children: [
+            ListView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              children: [
                         // Media Header: Thumbnail + Title + Author + Duration
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,25 +432,49 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
                             ),
                           )
                         else
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: filteredOptions.map((opt) {
-                              final isSel = opt.id == _selectedOption.id;
-                              final optSize = opt.fileSizeBytes != null
-                                  ? Formatters.formatBytes(opt.fileSizeBytes!)
-                                  : null;
-
-                              return QualityChip(
-                                label: opt.label,
-                                sizeEstimate: optSize,
-                                isSelected: isSel,
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  setState(() => _selectedOption = opt);
+                          Container(
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: AppRadii.r14,
+                              border: Border.all(color: colors.outline),
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<StreamOption>(
+                                value: filteredOptions.any((o) => o.id == _selectedOption.id)
+                                    ? filteredOptions.firstWhere((o) => o.id == _selectedOption.id)
+                                    : filteredOptions.first,
+                                isExpanded: true,
+                                dropdownColor: colors.surface,
+                                icon: Icon(Icons.keyboard_arrow_down_rounded, color: colors.primary),
+                                style: AppTypography.body(context).copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textPrimary,
+                                ),
+                                items: filteredOptions.map((opt) {
+                                  final optSize = opt.fileSizeBytes != null
+                                      ? Formatters.formatBytes(opt.fileSizeBytes!)
+                                      : null;
+                                  final display = optSize != null
+                                      ? '${opt.label} • $optSize'
+                                      : opt.label;
+                                  return DropdownMenuItem<StreamOption>(
+                                    value: opt,
+                                    child: Text(
+                                      display,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (opt) {
+                                  if (opt != null) {
+                                    HapticFeedback.lightImpact();
+                                    setState(() => _selectedOption = opt);
+                                  }
                                 },
-                              );
-                            }).toList(),
+                              ),
+                            ),
                           ),
 
                         const SizedBox(height: 24),
@@ -539,13 +547,9 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
                         const RewardedZenBoostCard(isCompact: true),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
+            );
+          }
+        }
