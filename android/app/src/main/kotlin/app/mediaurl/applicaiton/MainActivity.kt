@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import app.mediaurl.applicaiton.download.DownloadForegroundService
+import app.mediaurl.applicaiton.editor.VideoEditorHelper
 import app.mediaurl.applicaiton.playcore.AppUpdateHelper
 import app.mediaurl.applicaiton.playcore.InAppReviewHelper
 import io.flutter.embedding.android.FlutterActivity
@@ -44,6 +45,7 @@ class MainActivity : FlutterActivity() {
     private val SHARE_CHANNEL = "app.mediaurl.applicaiton/share"
     private val DOWNLOAD_CHANNEL = "app.mediaurl.applicaiton/downloads"
     private val WHATSAPP_CHANNEL = "app.mediaurl.applicaiton/whatsapp"
+    private val EDITOR_CHANNEL = "app.mediaurl.applicaiton/editor"
 
     private val PERMISSION_REQUEST_CODE = 8821
     private var permissionCallback: ((Boolean) -> Unit)? = null
@@ -141,6 +143,30 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EDITOR_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "trimVideo" -> {
+                    val inputPath = call.argument<String>("inputPath")
+                    val outputPath = call.argument<String>("outputPath")
+                    val startMs = call.argument<Number>("startMs")?.toLong()
+                    val endMs = call.argument<Number>("endMs")?.toLong()
+                    if (inputPath.isNullOrBlank() || outputPath.isNullOrBlank() || startMs == null || endMs == null) {
+                        result.error("INVALID_ARGS", "Missing required arguments for trimVideo", null)
+                        return@setMethodCallHandler
+                    }
+                    Thread {
+                        try {
+                            val out = VideoEditorHelper.trimVideo(inputPath, outputPath, startMs, endMs)
+                            runOnUiThread { result.success(out) }
+                        } catch (e: Exception) {
+                            runOnUiThread { result.error("TRIM_FAILED", e.message ?: "Trim failed", null) }
+                        }
+                    }.start()
+                }
+                else -> result.notImplemented()
+            }
+        }
 
         // Register Custom Native Ad Factory for Quiet Ads safely
         try {

@@ -6,6 +6,7 @@ import 'download_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/media_launcher.dart';
+import '../../editor/presentation/video_trim_screen.dart';
 import '../../../core/services/media_export_service.dart';
 import '../../../core/ads/widgets/native_ad_card.dart';
 
@@ -419,6 +420,25 @@ class DownloadDetailScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    if (!item.filePath.toLowerCase().endsWith('.mp3') &&
+                        !item.filePath.toLowerCase().endsWith('.m4a') &&
+                        !item.filePath.toLowerCase().endsWith('.wav')) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.content_cut_rounded, size: 18),
+                        label: const Text('Trim Video'),
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => VideoTrimScreen(
+                                filePath: item.filePath,
+                                title: item.title,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ],
                 )
               else

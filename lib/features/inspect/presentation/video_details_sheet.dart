@@ -432,49 +432,14 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
                             ),
                           )
                         else
-                          Container(
-                            decoration: BoxDecoration(
-                              color: colors.surface,
-                              borderRadius: AppRadii.r14,
-                              border: Border.all(color: colors.outline),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<StreamOption>(
-                                value: filteredOptions.any((o) => o.id == _selectedOption.id)
-                                    ? filteredOptions.firstWhere((o) => o.id == _selectedOption.id)
-                                    : filteredOptions.first,
-                                isExpanded: true,
-                                dropdownColor: colors.surface,
-                                icon: Icon(Icons.keyboard_arrow_down_rounded, color: colors.primary),
-                                style: AppTypography.body(context).copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: colors.textPrimary,
-                                ),
-                                items: filteredOptions.map((opt) {
-                                  final optSize = opt.fileSizeBytes != null
-                                      ? Formatters.formatBytes(opt.fileSizeBytes!)
-                                      : null;
-                                  final display = optSize != null
-                                      ? '${opt.label} • $optSize'
-                                      : opt.label;
-                                  return DropdownMenuItem<StreamOption>(
-                                    value: opt,
-                                    child: Text(
-                                      display,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: (opt) {
-                                  if (opt != null) {
-                                    HapticFeedback.lightImpact();
-                                    setState(() => _selectedOption = opt);
-                                  }
-                                },
-                              ),
-                            ),
+                          _QualityTierSelector(
+                            options: filteredOptions,
+                            isAudioMode: _isAudioMode,
+                            selectedOption: _selectedOption,
+                            onSelected: (opt) {
+                              HapticFeedback.lightImpact();
+                              setState(() => _selectedOption = opt);
+                            },
                           ),
 
                         const SizedBox(height: 24),
@@ -553,3 +518,189 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
             );
           }
         }
+
+class _QualityTier {
+  final String title;
+  final String badge;
+  final StreamOption option;
+
+  const _QualityTier({
+    required this.title,
+    required this.badge,
+    required this.option,
+  });
+}
+
+class _QualityTierSelector extends StatelessWidget {
+  final List<StreamOption> options;
+  final bool isAudioMode;
+  final StreamOption selectedOption;
+  final ValueChanged<StreamOption> onSelected;
+
+  const _QualityTierSelector({
+    required this.options,
+    required this.isAudioMode,
+    required this.selectedOption,
+    required this.onSelected,
+  });
+
+  int _parseHeight(String label) {
+    final lower = label.toLowerCase();
+    if (lower.contains('4k') || lower.contains('2160')) return 2160;
+    if (lower.contains('2k') || lower.contains('1440')) return 1440;
+    final match = RegExp(r'(\d{3,4})p').firstMatch(lower);
+    if (match != null) {
+      return int.tryParse(match.group(1)!) ?? 0;
+    }
+    return 0;
+  }
+
+  String _formatBadge(StreamOption opt) {
+    final h = _parseHeight(opt.label);
+    if (h >= 2160) return '4K';
+    if (h >= 1440) return '2K';
+    if (h > 0) return '${h}p';
+    return opt.container.toUpperCase();
+  }
+
+  List<_QualityTier> _buildTiers() {
+    if (isAudioMode) {
+      return options.take(3).map((opt) {
+        return _QualityTier(
+          title: opt.label.split(' ').first,
+          badge: opt.container.toUpperCase(),
+          option: opt,
+        );
+      }).toList();
+    }
+
+    final sorted = [...options]
+      ..sort((a, b) => _parseHeight(b.label).compareTo(_parseHeight(a.label)));
+
+    if (sorted.length == 1) {
+      return [
+        _QualityTier(title: 'High', badge: _formatBadge(sorted.first), option: sorted.first),
+      ];
+    }
+    if (sorted.length == 2) {
+      return [
+        _QualityTier(title: 'High', badge: _formatBadge(sorted.first), option: sorted.first),
+        _QualityTier(title: 'Low', badge: _formatBadge(sorted.last), option: sorted.last),
+      ];
+    }
+
+    final high = sorted.first;
+    final low = sorted.last;
+    final medium = sorted.firstWhere(
+      (o) {
+        final h = _parseHeight(o.label);
+        return h >= 480 && h <= 720 && o.id != high.id && o.id != low.id;
+      },
+      orElse: () => sorted[sorted.length ~/ 2],
+    );
+
+    return [
+      _QualityTier(title: 'High', badge: _formatBadge(high), option: high),
+      _QualityTier(title: 'Medium', badge: _formatBadge(medium), option: medium),
+      _QualityTier(title: 'Low', badge: _formatBadge(low), option: low),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tiers = _buildTiers();
+
+    return Row(
+      children: [
+        for (int i = 0; i < tiers.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(
+            child: _QualityTierCard(
+              tier: tiers[i],
+              isSelected: tiers[i].option.id == selectedOption.id ||
+                  (!tiers.any((t) => t.option.id == selectedOption.id) && i == 0),
+              onTap: () => onSelected(tiers[i].option),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _QualityTierCard extends StatelessWidget {
+  final _QualityTier tier;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _QualityTierCard({
+    required this.tier,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final sizeStr = tier.option.fileSizeBytes != null
+        ? Formatters.formatBytes(tier.option.fileSizeBytes!)
+        : 'Auto';
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? colors.primary.withValues(alpha: 0.14) : colors.surface,
+          borderRadius: AppRadii.r14,
+          border: Border.all(
+            color: isSelected ? colors.primary : colors.outline,
+            width: isSelected ? 1.8 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tier.title,
+              style: AppTypography.body(context).copyWith(
+                fontWeight: FontWeight.w700,
+                color: isSelected ? colors.primary : colors.textPrimary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? colors.primary.withValues(alpha: 0.2)
+                    : colors.surfaceAlt,
+                borderRadius: AppRadii.r8,
+              ),
+              child: Text(
+                tier.badge,
+                style: AppTypography.caption(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? colors.primary : colors.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              sizeStr,
+              style: AppTypography.caption(context).copyWith(
+                fontSize: 11,
+                color: colors.textSecondary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
