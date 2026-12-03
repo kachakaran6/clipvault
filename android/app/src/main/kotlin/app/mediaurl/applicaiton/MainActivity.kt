@@ -164,6 +164,55 @@ class MainActivity : FlutterActivity() {
                         }
                     }.start()
                 }
+                "extractAudio" -> {
+                    val inputPath = call.argument<String>("inputPath")
+                    val outputPath = call.argument<String>("outputPath")
+                    if (inputPath.isNullOrBlank() || outputPath.isNullOrBlank()) {
+                        result.error("INVALID_ARGS", "Missing required arguments for extractAudio", null)
+                        return@setMethodCallHandler
+                    }
+                    Thread {
+                        try {
+                            val out = VideoEditorHelper.extractAudio(inputPath, outputPath)
+                            runOnUiThread { result.success(out) }
+                        } catch (e: Exception) {
+                            runOnUiThread { result.error("EXTRACT_FAILED", e.message ?: "Extract audio failed", null) }
+                        }
+                    }.start()
+                }
+                "mergeVideos" -> {
+                    val inputPaths = call.argument<List<String>>("inputPaths")
+                    val outputPath = call.argument<String>("outputPath")
+                    if (inputPaths.isNullOrEmpty() || inputPaths.size < 2 || outputPath.isNullOrBlank()) {
+                        result.error("INVALID_ARGS", "At least 2 inputPaths and outputPath are required", null)
+                        return@setMethodCallHandler
+                    }
+                    Thread {
+                        try {
+                            val out = VideoEditorHelper.mergeVideos(inputPaths, outputPath)
+                            runOnUiThread { result.success(out) }
+                        } catch (e: Exception) {
+                            runOnUiThread { result.error("MERGE_FAILED", e.message ?: "Merge failed", null) }
+                        }
+                    }.start()
+                }
+                "changeSpeed" -> {
+                    val inputPath = call.argument<String>("inputPath")
+                    val outputPath = call.argument<String>("outputPath")
+                    val speed = call.argument<Number>("speed")?.toDouble()
+                    if (inputPath.isNullOrBlank() || outputPath.isNullOrBlank() || speed == null || speed <= 0) {
+                        result.error("INVALID_ARGS", "Missing or invalid arguments for changeSpeed", null)
+                        return@setMethodCallHandler
+                    }
+                    Thread {
+                        try {
+                            val out = VideoEditorHelper.changeSpeed(inputPath, outputPath, speed)
+                            runOnUiThread { result.success(out) }
+                        } catch (e: Exception) {
+                            runOnUiThread { result.error("SPEED_FAILED", e.message ?: "Speed change failed", null) }
+                        }
+                    }.start()
+                }
                 else -> result.notImplemented()
             }
         }

@@ -5,6 +5,7 @@ import '../domain/download_item.dart';
 import 'download_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/services/video_editor_service.dart';
 import '../../../core/utils/media_launcher.dart';
 import '../../editor/presentation/video_trim_screen.dart';
 import '../../../core/services/media_export_service.dart';
@@ -424,18 +425,108 @@ class DownloadDetailScreen extends ConsumerWidget {
                         !item.filePath.toLowerCase().endsWith('.m4a') &&
                         !item.filePath.toLowerCase().endsWith('.wav')) ...[
                       const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              icon: const Icon(Icons.content_cut_rounded, size: 18),
+                              label: const Text('Trim Video'),
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => VideoTrimScreen(
+                                      filePath: item.filePath,
+                                      title: item.title,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              icon: const Icon(Icons.audiotrack_rounded, size: 18),
+                              label: const Text('Extract Audio'),
+                              onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                messenger.showSnackBar(
+                                  const SnackBar(content: Text('Extracting audio...')),
+                                );
+                                try {
+                                  final outPath = await VideoEditorService()
+                                      .extractAudio(inputPath: item.filePath);
+                                  if (!context.mounted) return;
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: const Text('Audio extracted!'),
+                                      action: SnackBarAction(
+                                        label: 'Open',
+                                        onPressed: () => MediaLauncher.openFile(outPath),
+                                      ),
+                                    ),
+                                  );
+                                } catch (e) {
+                                  if (!context.mounted) return;
+                                  messenger.showSnackBar(
+                                    SnackBar(content: Text('Extract failed: $e')),
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
                       OutlinedButton.icon(
-                        icon: const Icon(Icons.content_cut_rounded, size: 18),
-                        label: const Text('Trim Video'),
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => VideoTrimScreen(
-                                filePath: item.filePath,
-                                title: item.title,
+                        icon: const Icon(Icons.speed_rounded, size: 18),
+                        label: const Text('Change Speed (0.5x / 1.5x / 2x)'),
+                        onPressed: () async {
+                          final speed = await showModalBottomSheet<double>(
+                            context: context,
+                            builder: (ctx) => SafeArea(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const ListTile(
+                                    title: Text('Select Playback Speed'),
+                                  ),
+                                  for (final s in [0.5, 1.25, 1.5, 2.0])
+                                    ListTile(
+                                      leading: const Icon(Icons.speed_rounded),
+                                      title: Text('${s}x'),
+                                      onTap: () => Navigator.pop(ctx, s),
+                                    ),
+                                ],
                               ),
                             ),
                           );
+                          if (speed == null || !context.mounted) return;
+                          final messenger = ScaffoldMessenger.of(context);
+                          messenger.showSnackBar(
+                            SnackBar(content: Text('Applying ${speed}x speed...')),
+                          );
+                          try {
+                            final outPath = await VideoEditorService().changeSpeed(
+                              inputPath: item.filePath,
+                              speed: speed,
+                            );
+                            if (!context.mounted) return;
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text('Saved ${speed}x video!'),
+                                action: SnackBarAction(
+                                  label: 'Open',
+                                  onPressed: () => MediaLauncher.openFile(outPath),
+                                ),
+                              ),
+                            );
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            messenger.showSnackBar(
+                              SnackBar(content: Text('Speed change failed: $e')),
+                            );
+                          }
                         },
                       ),
                     ],
