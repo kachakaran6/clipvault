@@ -51,22 +51,22 @@ class AdConfig {
       'VIP Lifetime Pass',
     ),
     PromoCodeEntry.days(
-      '61d99019e4edf71f63f535ecafb97b57f7db1f90c81a2dbabe93633d5fa44945',
+      '709a283f4207a5a4b87e14f1152e10f4ae732095ba6ee38fffd85ea852934932',
       30,
       'Zen Pass (30 Days)',
     ),
     PromoCodeEntry.days(
-      'be62ca494151a5a60f9d71b58769edbf77c17a022ce72cdc3b690228f7c6759d',
+      'ab2aea1a359fdee536ddf1e9cd216b347717df51aefa3d582a049e9246436c7d',
       7,
       'Trial Pass (7 Days)',
     ),
     PromoCodeEntry.days(
-      '7bccf3e14e3bb0ff1e069056f9b217f3412975c54a4cf21f23670beb6dd55e42',
+      '9ed3562883ec3579db61b2d44113e45f5a4ce4a32584794c776e6f410f328ad2',
       30,
       '30-Day Ad-Free Pass',
     ),
     PromoCodeEntry.days(
-      'ef90eb9255ef0697029fa3941a3b550a167ac158086943c2028ac9c801fe1a54',
+      'e77c46201a496ec0c80f08fe24db98cf994cbfbe7674063f9cf4c1a7ccb7d261',
       7,
       '7-Day Trial',
     ),
