@@ -49,6 +49,8 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
   late StreamOption _selectedOption;
   late ContentAuthorizationType _authorizationType;
   bool _isAudioMode = false;
+  bool _clipEnabled = false;
+  RangeValues _clipRange = const RangeValues(0, 1);
 
   @override
   void initState() {
@@ -63,6 +65,11 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
 
     final lastAuth = ref.read(preferencesServiceProvider).lastAuthorizationType;
     _authorizationType = ContentAuthorizationType.fromId(lastAuth);
+
+    final totalMs = widget.video.duration.inMilliseconds;
+    if (totalMs > 2000) {
+      _clipRange = RangeValues(0, totalMs.toDouble());
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(interstitialManagerProvider).setModalOrSheetOpen(true);
@@ -148,6 +155,12 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
       video: widget.video,
       option: _selectedOption,
       authorizationType: _authorizationType,
+      clipStart: _clipEnabled && !_isAudioMode
+          ? Duration(milliseconds: _clipRange.start.round())
+          : null,
+      clipEnd: _clipEnabled && !_isAudioMode
+          ? Duration(milliseconds: _clipRange.end.round())
+          : null,
     );
 
     if (mounted) {
@@ -442,6 +455,84 @@ class _VideoDetailsSheetState extends ConsumerState<VideoDetailsSheet> {
                             },
                           ),
 
+                        if (!_isAudioMode &&
+                            widget.video.duration.inSeconds > 2) ...[
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: AppRadii.r14,
+                              border: Border.all(color: colors.outline),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.content_cut_rounded,
+                                        size: 18, color: colors.primary),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'Download Specific Clip',
+                                        style: AppTypography.body(context)
+                                            .copyWith(
+                                                fontWeight: FontWeight.w600),
+                                      ),
+                                    ),
+                                    Switch.adaptive(
+                                      value: _clipEnabled,
+                                      activeTrackColor: colors.primary,
+                                      onChanged: (v) =>
+                                          setState(() => _clipEnabled = v),
+                                    ),
+                                  ],
+                                ),
+                                if (_clipEnabled) ...[
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Start: ${Formatters.formatDuration(Duration(milliseconds: _clipRange.start.round()))}',
+                                        style: AppTypography.caption(context),
+                                      ),
+                                      Text(
+                                        'Clip: ${Formatters.formatDuration(Duration(milliseconds: (_clipRange.end - _clipRange.start).round()))}',
+                                        style: AppTypography.caption(context)
+                                            .copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: colors.primary,
+                                        ),
+                                      ),
+                                      Text(
+                                        'End: ${Formatters.formatDuration(Duration(milliseconds: _clipRange.end.round()))}',
+                                        style: AppTypography.caption(context),
+                                      ),
+                                    ],
+                                  ),
+                                  RangeSlider(
+                                    values: _clipRange,
+                                    min: 0,
+                                    max: widget.video.duration.inMilliseconds
+                                        .toDouble(),
+                                    activeColor: colors.primary,
+                                    onChanged: (values) {
+                                      if (values.end - values.start < 1000) {
+                                        return;
+                                      }
+                                      setState(() => _clipRange = values);
+                                    },
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+
                         const SizedBox(height: 24),
 
                         // Authorization declaration row
@@ -577,26 +668,34 @@ class _QualityTierSelector extends StatelessWidget {
     final sorted = [...options]
       ..sort((a, b) => _parseHeight(b.label).compareTo(_parseHeight(a.label)));
 
-    if (sorted.length == 1) {
+    // Deduplicate by resolution height so High / Medium / Low never pick the same quality
+    final uniqueByHeight = <int, StreamOption>{};
+    for (final opt in sorted) {
+      final h = _parseHeight(opt.label);
+      uniqueByHeight.putIfAbsent(h, () => opt);
+    }
+    final distinct = uniqueByHeight.values.toList();
+
+    if (distinct.length == 1) {
       return [
-        _QualityTier(title: 'High', badge: _formatBadge(sorted.first), option: sorted.first),
+        _QualityTier(title: 'High', badge: _formatBadge(distinct.first), option: distinct.first),
       ];
     }
-    if (sorted.length == 2) {
+    if (distinct.length == 2) {
       return [
-        _QualityTier(title: 'High', badge: _formatBadge(sorted.first), option: sorted.first),
-        _QualityTier(title: 'Low', badge: _formatBadge(sorted.last), option: sorted.last),
+        _QualityTier(title: 'High', badge: _formatBadge(distinct.first), option: distinct.first),
+        _QualityTier(title: 'Low', badge: _formatBadge(distinct.last), option: distinct.last),
       ];
     }
 
-    final high = sorted.first;
-    final low = sorted.last;
-    final medium = sorted.firstWhere(
+    final high = distinct.first;
+    final low = distinct.last;
+    final medium = distinct.firstWhere(
       (o) {
         final h = _parseHeight(o.label);
         return h >= 480 && h <= 720 && o.id != high.id && o.id != low.id;
       },
-      orElse: () => sorted[sorted.length ~/ 2],
+      orElse: () => distinct[distinct.length ~/ 2],
     );
 
     return [

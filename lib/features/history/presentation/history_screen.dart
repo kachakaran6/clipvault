@@ -13,6 +13,7 @@ import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/category_badge.dart';
 import '../../downloads/domain/download_item.dart';
 import '../../downloads/presentation/download_detail_screen.dart';
+import '../../editor/presentation/video_editor_hub_screen.dart';
 import '../../../core/ads/widgets/native_ad_card.dart';
 import '../../../core/ads/widgets/zen_countdown_chip.dart';
 import '../domain/library_group.dart';
@@ -251,9 +252,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           ? null
           : AppBar(
               title: Text('Library', style: AppTypography.title(context)),
-              actions: const [
-                ZenCountdownChip(),
-                SizedBox(width: 8),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.video_settings_rounded),
+                  tooltip: 'Video Editor',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const VideoEditorHubScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const ZenCountdownChip(),
+                const SizedBox(width: 8),
               ],
             ),
       body: SafeArea(

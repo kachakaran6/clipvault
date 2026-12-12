@@ -66,6 +66,8 @@ class DownloadController extends Notifier<ActiveDownloadState> {
     required VideoInspectionResult video,
     required StreamOption option,
     ContentAuthorizationType authorizationType = ContentAuthorizationType.owner,
+    Duration? clipStart,
+    Duration? clipEnd,
   }) async {
     if (state.isDownloading) return;
 
