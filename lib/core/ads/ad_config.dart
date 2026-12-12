@@ -44,15 +44,10 @@ class AdConfig {
   static const String nativeAdFactoryId = 'clipvault_native_card';
 
   // ─── Pre-configured Valid Promo Codes (SHA-256 Hashes) ────────────────────
-  // Test codes generated via `dart run tool/hash_promo.dart`:
-  // 1. LIFETIME-PREMIUM -> Lifetime ad removal
-  // 2. ZEN-30DAYS       -> 30-day ad removal
-  // 3. CLIP-7DAYS       -> 7-day ad removal
-  // 4. VAULT-30DAYS-PASS -> 30-day ad removal
-  // 5. VAULT-7DAYS-TRIAL -> 7-day ad removal
+  // Generated via `dart run tool/hash_promo.dart` (do not store plaintext VIP codes here):
   static const List<PromoCodeEntry> validPromoCodes = [
     PromoCodeEntry.lifetime(
-      'b7e22b3ce513710e11a7e9fdc1a5c5e65a05f078a5f5a792868be10b199fedd4',
+      '8c4062b8ec7af0207e17d0473da03c3b528e94819b67f3f007bea62f560c7590',
       'VIP Lifetime Pass',
     ),
     PromoCodeEntry.days(
