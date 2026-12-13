@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+import 'analytics_service.dart';
 
 class VideoEditorService {
   static const MethodChannel _channel =
@@ -21,11 +22,15 @@ class VideoEditorService {
       'endMs': end.inMilliseconds,
     });
     if (result == null || result.isEmpty) {
+      AnalyticsService.captureError('video_editor_trim', 'Empty result');
       throw PlatformException(
         code: 'EMPTY_RESULT',
         message: 'Trimmed video path was empty.',
       );
     }
+    AnalyticsService.captureEvent('editor_trim_success', {
+      'duration_ms': (end - start).inMilliseconds,
+    });
     return result;
   }
 
@@ -52,11 +57,13 @@ class VideoEditorService {
       'outputPath': targetPath,
     });
     if (result == null || result.isEmpty) {
+      AnalyticsService.captureError('video_editor_extract_audio', 'Empty result');
       throw PlatformException(
         code: 'EMPTY_RESULT',
         message: 'Extracted audio path was empty.',
       );
     }
+    AnalyticsService.captureEvent('editor_extract_audio_success');
     return result;
   }
 
@@ -99,11 +106,13 @@ class VideoEditorService {
       'speed': speed,
     });
     if (result == null || result.isEmpty) {
+      AnalyticsService.captureError('video_editor_speed', 'Empty result');
       throw PlatformException(
         code: 'EMPTY_RESULT',
         message: 'Speed-adjusted video path was empty.',
       );
     }
+    AnalyticsService.captureEvent('editor_speed_success', {'speed': speed});
     return result;
   }
 }
