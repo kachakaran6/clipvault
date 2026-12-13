@@ -61,4 +61,26 @@ class AnalyticsService {
       debugPrint('PostHog captureError failed: $e');
     }
   }
+
+  /// Sends a structured application log (`info`, `warn`, `error`) to PostHog.
+  static Future<void> log(
+    String level,
+    String message, {
+    String? source,
+    Map<String, Object>? extra,
+  }) async {
+    try {
+      await _posthog.capture(
+        eventName: 'app_log',
+        properties: <String, Object>{
+          'level': level,
+          'message': message,
+          if (source != null) 'source': source,
+          ...?extra,
+        },
+      );
+    } catch (e) {
+      debugPrint('PostHog log failed: $e');
+    }
+  }
 }

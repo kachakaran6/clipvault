@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/ads/ad_gate.dart';
 import '../core/ads/ad_service.dart';
@@ -110,6 +111,7 @@ class _MediaSaverAppState extends ConsumerState<MediaSaverApp>
     final isOnboardingDone = ref.watch(preferencesServiceProvider).isOnboardingDone;
 
     return MaterialApp(
+      navigatorObservers: [PosthogObserver()],
       navigatorKey: navigatorKey,
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
