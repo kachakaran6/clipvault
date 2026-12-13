@@ -29,6 +29,7 @@ import 'inspect_controller.dart';
 import 'video_details_sheet.dart';
 import '../../../core/ecosystem/play_update_service.dart';
 import '../../../core/services/share_receiver_service.dart';
+import '../../../core/ads/widgets/banner_ad_widget.dart';
 import '../../../core/ads/widgets/native_ad_card.dart';
 import '../../../core/ads/widgets/rewarded_zen_boost.dart';
 import '../../../core/ads/widgets/zen_countdown_chip.dart';
@@ -804,6 +805,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ],
 
           // ─── Rewarded "Zen Boost" Card ───────────────────────────────────
+          const BannerAdWidget(),
           const RewardedZenBoostCard(),
         ],
       ),

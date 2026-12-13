@@ -81,6 +81,23 @@ class AdConfig {
   // Google Official Test IDs used in Debug; Real IDs plugged in for Release.
   // --------------------------------------------------------------------------
 
+  // 0. Banner Ad Unit IDs
+  static const String _androidBannerTest = 'ca-app-pub-3940256099942544/9214589741';
+  static const String _androidBannerRelease = 'ca-app-pub-6721729055053884/4573620389';
+  static const String _iosBannerTest = 'ca-app-pub-3940256099942544/2435281174';
+  static const String _iosBannerRelease = 'ca-app-pub-6721729055053884/4573620389';
+
+  static String get bannerAdUnitId {
+    if (kDebugMode) {
+      return defaultTargetPlatform == TargetPlatform.iOS
+          ? _iosBannerTest
+          : _androidBannerTest;
+    }
+    return defaultTargetPlatform == TargetPlatform.iOS
+        ? _iosBannerRelease
+        : _androidBannerRelease;
+  }
+
   // 1. Native Ad Unit IDs
   static const String _androidNativeTest = 'ca-app-pub-3940256099942544/2247696110';
   static const String _androidNativeRelease = 'ca-app-pub-6721729055053884/6587366634';
@@ -141,18 +158,25 @@ class AdConfig {
   static String? get fallbackRewardedAdUnitId =>
       kDebugMode ? (defaultTargetPlatform == TargetPlatform.iOS ? _iosRewardedTest : _androidRewardedTest) : null;
 
+  static const bool debugBypassCaps = kDebugMode;
+  static const bool enableRewardedInterstitial = false;
+  static const int maxInterstitialsPerDay = 6;
+  static const int maxRewardedPerDay = 3;
+  static const List<String> testDeviceIds = <String>[];
+
   // ─── Target & Privacy RequestConfiguration ────────────────────────────────
   static RequestConfiguration get requestConfiguration => RequestConfiguration(
         maxAdContentRating: MaxAdContentRating.pg,
-        ageRestrictedTreatment: AgeRestrictedTreatment.unspecified,
+        tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
+        testDeviceIds: kDebugMode ? testDeviceIds : const <String>[],
       );
 
   // ─── Frequency Caps & Timing Rules ────────────────────────────────────────
   /// Refresh visible native ad at most once every 60 seconds
   static const Duration nativeAdRefreshInterval = Duration(seconds: 60);
 
-  /// Interstitial: minimum cooldown between consecutive interstitials (8 minutes)
-  static const Duration interstitialCooldown = Duration(minutes: 8);
+  /// Interstitial: minimum cooldown between consecutive interstitials (4 minutes)
+  static const Duration interstitialCooldown = Duration(minutes: 4);
 
   /// Interstitial: minimum time since app installation before any interstitial can appear (24 hours)
   static const Duration interstitialInstallCooldown = Duration(hours: 24);

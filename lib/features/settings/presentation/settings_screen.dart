@@ -22,6 +22,9 @@ import '../../compliance/presentation/privacy_policy_screen.dart';
 import '../../compliance/presentation/terms_and_conditions_screen.dart';
 import '../../downloads/data/stream_downloader.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
+import '../../../core/ads/ad_doctor_screen.dart';
+import '../../../core/ads/widgets/banner_ad_widget.dart';
 import '../../../core/ads/ad_gate.dart';
 import '../../../core/ads/ad_service.dart';
 import '../../../core/ads/frequency_cap.dart';
@@ -497,6 +500,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     icon: Icons.info_outline_rounded,
                     title: AppConfig.appName,
                     subtitle: _versionDisplay,
+                    onLongPress: kDebugMode
+                        ? () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const AdDoctorScreen(),
+                              ),
+                            );
+                          }
+                        : null,
                     onLongPress: () {
                       if (!kDebugMode) return;
                       _debugPressCount++;
