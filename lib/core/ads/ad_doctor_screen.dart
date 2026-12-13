@@ -67,7 +67,7 @@ class AdDoctorScreen extends ConsumerWidget {
                   ),
                   ElevatedButton(
                     onPressed: () => adService.showRewarded(
-                      onRewarded: () {
+                      onUserEarnedReward: (_) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Reward earned!')),
                         );
@@ -91,10 +91,10 @@ class AdDoctorScreen extends ConsumerWidget {
                   ),
                   OutlinedButton(
                     onPressed: () async {
-                      await ref.read(zenBoostProvider.notifier).clear();
+                      await ref.read(zenBoostProvider.notifier).refresh();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Caps reset!')),
+                          const SnackBar(content: Text('Caps refreshed!')),
                         );
                       }
                     },
