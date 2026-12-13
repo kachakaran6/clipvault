@@ -6,6 +6,7 @@ import 'ad_config.dart';
 import 'ad_gate.dart';
 import 'ad_logger.dart';
 import 'ad_service.dart';
+import 'app_open_manager.dart';
 import 'widgets/banner_ad_widget.dart';
 
 class AdDoctorScreen extends ConsumerWidget {
@@ -30,13 +31,22 @@ class AdDoctorScreen extends ConsumerWidget {
         valueListenable: AdLogger.instance.revision,
         builder: (context, _, _) {
           final statuses = AdLogger.instance.allStatuses;
+          final totalImpressions = statuses.values
+              .fold<int>(0, (sum, s) => sum + s.impressionCount);
+          final estRevenue = (totalImpressions / 1000.0) *
+              AdConfig.frequency.estimatedEcpmUsd;
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              _InfoTile('Ad Profile', AdConfig.activeProfile.name),
               _InfoTile('SDK Initialized', '${adService.isInitialized}'),
               _InfoTile('Consent Checked', '${adService.isConsentChecked}'),
               _InfoTile('adsEnabled', '$adsEnabled ($reason)'),
               _InfoTile('debugBypassCaps', '${AdConfig.debugBypassCaps}'),
+              _InfoTile(
+                'Est. Revenue',
+                '\$${estRevenue.toStringAsFixed(4)} ($totalImpressions imp @ \$${AdConfig.frequency.estimatedEcpmUsd} eCPM)',
+              ),
               const Divider(height: 24),
               const Text(
                 'Format Statuses',
@@ -60,6 +70,10 @@ class AdDoctorScreen extends ConsumerWidget {
                   ElevatedButton(
                     onPressed: () => adService.showInterstitial(),
                     child: const Text('Show Interstitial'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => AppOpenManager.instance.showIfAvailable(),
+                    child: const Text('Trigger App Open'),
                   ),
                   ElevatedButton(
                     onPressed: () => adService.preloadRewarded(),

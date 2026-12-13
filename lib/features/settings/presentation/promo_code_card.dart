@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ads/ad_gate.dart';
@@ -355,6 +356,33 @@ class _PromoCodeCardState extends ConsumerState<PromoCodeCard>
                       : const Text('Apply'),
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: () => launchUrl(
+                Uri.parse('https://t.me/+5xt83ETQDi0xNWRl'),
+                mode: LaunchMode.externalApplication,
+              ),
+              borderRadius: AppRadii.r8,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(Icons.send_rounded, size: 15, color: colors.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Join Telegram channel to get promo codes',
+                        style: AppTypography.caption(context).copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.open_in_new_rounded, size: 14, color: colors.primary),
+                  ],
+                ),
+              ),
             ),
 
             if (_errorMessage != null) ...[

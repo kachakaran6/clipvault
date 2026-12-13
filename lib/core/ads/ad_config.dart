@@ -1,6 +1,48 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+enum AdProfile { balanced, highYield }
+
+class AdFrequencyTable {
+  final Duration bannerRefreshInterval;
+  final int nativeListInterval;
+  final int nativePoolSize;
+  final Duration interstitialCooldown;
+  final int maxInterstitialsPerDay;
+  final int tabSwitchInterval;
+  final int libraryOpenInterval;
+  final Duration appOpenBackgroundCooldown;
+  final int maxAppOpensPerDay;
+  final Duration appOpenExpiry;
+  final Duration fullScreenGap;
+  final int maxRewardedPerDay;
+  final Duration zenBoostDuration;
+  final Duration zenBoostMaxStack;
+  final Duration featureUnlockDuration;
+  final int largeFileThresholdMb;
+  final double estimatedEcpmUsd;
+
+  const AdFrequencyTable({
+    required this.bannerRefreshInterval,
+    required this.nativeListInterval,
+    required this.nativePoolSize,
+    required this.interstitialCooldown,
+    required this.maxInterstitialsPerDay,
+    required this.tabSwitchInterval,
+    required this.libraryOpenInterval,
+    required this.appOpenBackgroundCooldown,
+    required this.maxAppOpensPerDay,
+    required this.appOpenExpiry,
+    required this.fullScreenGap,
+    required this.maxRewardedPerDay,
+    required this.zenBoostDuration,
+    required this.zenBoostMaxStack,
+    required this.featureUnlockDuration,
+    required this.largeFileThresholdMb,
+    required this.estimatedEcpmUsd,
+  });
+}
+
 /// Defines the duration type for a promo code.
 enum PromoDurationType {
   lifetime,
@@ -81,6 +123,30 @@ class AdConfig {
   // Google Official Test IDs used in Debug; Real IDs plugged in for Release.
   // --------------------------------------------------------------------------
 
+  static const AdProfile activeProfile = AdProfile.highYield;
+
+  static const AdFrequencyTable highYieldTable = AdFrequencyTable(
+    bannerRefreshInterval: Duration(seconds: 30),
+    nativeListInterval: 4,
+    nativePoolSize: 3,
+    interstitialCooldown: Duration(seconds: 90),
+    maxInterstitialsPerDay: 20,
+    tabSwitchInterval: 4,
+    libraryOpenInterval: 3,
+    appOpenBackgroundCooldown: Duration(seconds: 30),
+    maxAppOpensPerDay: 4,
+    appOpenExpiry: Duration(hours: 4),
+    fullScreenGap: Duration(seconds: 60),
+    maxRewardedPerDay: 6,
+    zenBoostDuration: Duration(hours: 2),
+    zenBoostMaxStack: Duration(hours: 6),
+    featureUnlockDuration: Duration(hours: 1),
+    largeFileThresholdMb: 200,
+    estimatedEcpmUsd: 2.50,
+  );
+
+  static AdFrequencyTable get frequency => highYieldTable;
+
   // 0. Banner Ad Unit IDs
   static const String _androidBannerTest = 'ca-app-pub-3940256099942544/9214589741';
   static const String _androidBannerRelease = 'ca-app-pub-6721729055053884/4573620389';
@@ -157,6 +223,22 @@ class AdConfig {
 
   static String? get fallbackRewardedAdUnitId =>
       kDebugMode ? (defaultTargetPlatform == TargetPlatform.iOS ? _iosRewardedTest : _androidRewardedTest) : null;
+
+  static const String _androidAppOpenTest = 'ca-app-pub-3940256099942544/9257395921';
+  static const String _androidAppOpenRelease = 'ca-app-pub-6721729055053884/2600467279';
+  static const String _iosAppOpenTest = 'ca-app-pub-3940256099942544/5575463023';
+  static const String _iosAppOpenRelease = 'ca-app-pub-6721729055053884/2600467279';
+
+  static String get appOpenAdUnitId {
+    if (kDebugMode) {
+      return defaultTargetPlatform == TargetPlatform.iOS
+          ? _iosAppOpenTest
+          : _androidAppOpenTest;
+    }
+    return defaultTargetPlatform == TargetPlatform.iOS
+        ? _iosAppOpenRelease
+        : _androidAppOpenRelease;
+  }
 
   static const bool debugBypassCaps = kDebugMode;
   static const bool enableRewardedInterstitial = false;
