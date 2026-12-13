@@ -90,8 +90,8 @@ class AdDoctorScreen extends ConsumerWidget {
                     child: const Text('Open Ad Inspector'),
                   ),
                   OutlinedButton(
-                    onPressed: () async {
-                      await ref.read(zenBoostProvider.notifier).refresh();
+                    onPressed: () {
+                      ref.read(zenBoostProvider.notifier).refresh();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Caps refreshed!')),
