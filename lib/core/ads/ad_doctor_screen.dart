@@ -6,7 +6,6 @@ import 'ad_config.dart';
 import 'ad_gate.dart';
 import 'ad_logger.dart';
 import 'ad_service.dart';
-import 'frequency_cap.dart';
 import 'widgets/banner_ad_widget.dart';
 
 class AdDoctorScreen extends ConsumerWidget {
@@ -59,7 +58,7 @@ class AdDoctorScreen extends ConsumerWidget {
                     child: const Text('Load Interstitial'),
                   ),
                   ElevatedButton(
-                    onPressed: () => adService.showInterstitialIfReady(),
+                    onPressed: () => adService.showInterstitial(),
                     child: const Text('Show Interstitial'),
                   ),
                   ElevatedButton(
@@ -67,8 +66,8 @@ class AdDoctorScreen extends ConsumerWidget {
                     child: const Text('Load Rewarded'),
                   ),
                   ElevatedButton(
-                    onPressed: () => adService.showRewardedAd(
-                      onUserEarnedReward: () {
+                    onPressed: () => adService.showRewarded(
+                      onRewarded: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Reward earned!')),
                         );
@@ -92,7 +91,7 @@ class AdDoctorScreen extends ConsumerWidget {
                   ),
                   OutlinedButton(
                     onPressed: () async {
-                      await FrequencyCapService.instance.resetAll();
+                      await ref.read(zenBoostProvider.notifier).clear();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Caps reset!')),

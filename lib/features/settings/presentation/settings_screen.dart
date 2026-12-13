@@ -500,15 +500,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     icon: Icons.info_outline_rounded,
                     title: AppConfig.appName,
                     subtitle: _versionDisplay,
-                    onLongPress: kDebugMode
-                        ? () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const AdDoctorScreen(),
-                              ),
-                            );
-                          }
-                        : null,
                     onLongPress: () {
                       if (!kDebugMode) return;
                       _debugPressCount++;
