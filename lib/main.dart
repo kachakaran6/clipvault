@@ -10,6 +10,8 @@ import 'core/storage/preferences_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await AnalyticsService.init();
+
   // Global Flutter & platform error tracking to PostHog
   FlutterError.onError = (details) {
     FlutterError.presentError(details);

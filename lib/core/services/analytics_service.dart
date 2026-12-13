@@ -6,6 +6,26 @@ class AnalyticsService {
   AnalyticsService._();
 
   static final Posthog _posthog = Posthog();
+  static bool _initialized = false;
+
+  /// Explicitly initializes PostHog SDK (EU Cloud) so events, logs, and
+  /// screen traces always flush even if AndroidManifest auto-init is skipped.
+  static Future<void> init() async {
+    if (_initialized) return;
+    try {
+      final config = PostHogConfig(
+        'phc_kfhF8CcWaDyDdprguVeHCav5aSocZ49MsFJQEJ9XbVj8',
+      );
+      config.host = 'https://eu.i.posthog.com';
+      config.captureApplicationLifecycleEvents = true;
+      config.debug = kDebugMode;
+      await _posthog.setup(config);
+      _initialized = true;
+      await captureEvent('app_initialized');
+    } catch (e) {
+      debugPrint('PostHog init error: $e');
+    }
+  }
 
   /// Captures a custom analytics event.
   static Future<void> captureEvent(
