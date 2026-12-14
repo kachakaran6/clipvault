@@ -14,6 +14,7 @@ import '../../../core/widgets/category_badge.dart';
 import '../../downloads/domain/download_item.dart';
 import '../../downloads/presentation/download_detail_screen.dart';
 import '../../editor/presentation/video_editor_hub_screen.dart';
+import '../../../core/ads/widgets/banner_ad_widget.dart';
 import '../../../core/ads/widgets/native_ad_card.dart';
 import '../../../core/ads/widgets/zen_countdown_chip.dart';
 import '../domain/library_group.dart';
@@ -499,6 +500,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             const SizedBox(height: 6),
 
             // Content List / Grid grouped by date
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: BannerAdWidget(),
+            ),
             Expanded(
               child: filteredGroups.isEmpty
                   ? const EmptyState(
@@ -730,7 +735,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           const SizedBox(height: 2),
           Row(
             children: [
-              Expanded(
+              const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: BannerAdWidget(),
+            ),
+            Expanded(
                 child: Text(
                   Formatters.formatBytes(item.fileSizeBytes),
                   style: AppTypography.caption(context).copyWith(fontSize: 11),
@@ -881,7 +890,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           const SizedBox(height: 2),
           Row(
             children: [
-              Expanded(
+              const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: BannerAdWidget(),
+            ),
+            Expanded(
                 child: Text(
                   '${group.itemCount} files • ${Formatters.formatBytes(group.totalSizeBytes)}',
                   style: AppTypography.caption(context).copyWith(fontSize: 11),
@@ -985,7 +998,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               const SizedBox(width: 12),
 
               // Title (2 lines wrap) & metadata
-              Expanded(
+              const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: BannerAdWidget(),
+            ),
+            Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1184,7 +1201,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               const SizedBox(width: 12),
 
               // Title & Collection details
-              Expanded(
+              const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: BannerAdWidget(),
+            ),
+            Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1203,7 +1224,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       children: [
                         CategoryBadge(category: category, compact: true),
                         const SizedBox(width: 8),
-                        Expanded(
+                        const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: BannerAdWidget(),
+            ),
+            Expanded(
                           child: Text(
                             '${group.itemCount} files · ${Formatters.formatBytes(group.totalSizeBytes)}',
                             style: AppTypography.caption(context).copyWith(

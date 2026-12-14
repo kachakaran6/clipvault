@@ -538,6 +538,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             // ─── Samyukt Attribution ─────────────────────────────────────────
             Center(
               child: InkWell(
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: BannerAdWidget(),
+                ),
+                const SizedBox(height: 12),
                 onTap: () => legacy.PlayUpdateService.openUrl('https://samyukt.pro'),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(

@@ -10,6 +10,7 @@ import '../domain/whatsapp_status_item.dart';
 import 'whatsapp_status_controller.dart';
 import 'widgets/status_preview_dialog.dart';
 import 'widgets/status_thumbnail_widget.dart';
+import '../../../core/ads/widgets/banner_ad_widget.dart';
 import '../../../core/ads/widgets/native_ad_card.dart';
 import '../../../core/ads/widgets/zen_countdown_chip.dart';
 
@@ -102,7 +103,11 @@ class _WhatsAppStatusScreenState extends ConsumerState<WhatsAppStatusScreen>
                       // Filter Chips + Amber "Save all" Button
                       Row(
                         children: [
-                          Expanded(
+                          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: BannerAdWidget(),
+          ),
+          Expanded(
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
@@ -228,6 +233,10 @@ class _WhatsAppStatusScreenState extends ConsumerState<WhatsAppStatusScreen>
       ),
       child: Row(
         children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: BannerAdWidget(),
+          ),
           Expanded(
             child: _buildAppTabButton(
               context: context,
@@ -238,6 +247,10 @@ class _WhatsAppStatusScreenState extends ConsumerState<WhatsAppStatusScreen>
             ),
           ),
           const SizedBox(width: 4),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: BannerAdWidget(),
+          ),
           Expanded(
             child: _buildAppTabButton(
               context: context,
@@ -552,6 +565,10 @@ class _WhatsAppStatusScreenState extends ConsumerState<WhatsAppStatusScreen>
         children: [
           Icon(Icons.folder_shared_outlined, color: colors.primary, size: 24),
           const SizedBox(width: 12),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: BannerAdWidget(),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
