@@ -5,6 +5,7 @@ import '../domain/download_item.dart';
 import 'download_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/ads/widgets/banner_ad_widget.dart';
 import '../../../core/services/video_editor_service.dart';
 import '../../../core/utils/media_launcher.dart';
 import '../../editor/presentation/video_trim_screen.dart';
@@ -540,6 +541,8 @@ class DownloadDetailScreen extends ConsumerWidget {
                     Navigator.of(context).pop();
                   },
                 ),
+              const SizedBox(height: 16),
+              const BannerAdWidget(),
             ],
           ),
         ),

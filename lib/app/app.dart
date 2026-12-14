@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/ads/ad_gate.dart';
+import '../core/ads/ad_gate.dart';
 import '../core/ads/ad_service.dart';
 import '../core/ads/frequency_cap.dart';
 import '../core/config/app_config.dart';
