@@ -18,7 +18,7 @@ class BannerAdWidget extends ConsumerStatefulWidget {
 
   const BannerAdWidget({
     super.key,
-    this.inline = true,
+    this.inline = false,
     this.margin = const EdgeInsets.symmetric(vertical: 8),
   });
 
@@ -27,6 +27,9 @@ class BannerAdWidget extends ConsumerStatefulWidget {
 }
 
 class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
+  static DateTime? _globalBlockedUntil;
+  static bool _globalLoading = false;
+
   BannerAd? _bannerAd;
   AdSize? _adSize;
   bool _isLoaded = false;
@@ -54,8 +57,13 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   }
 
   Future<void> _loadAd(int width) async {
-    if (_isLoading || !mounted) return;
+    if (_isLoading || _globalLoading || !mounted) return;
+    if (_globalBlockedUntil != null &&
+        DateTime.now().isBefore(_globalBlockedUntil!)) {
+      return;
+    }
     _isLoading = true;
+    _globalLoading = true;
     _lastWidth = width;
 
     await AdService.instance.ensureInitialized();
@@ -67,6 +75,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
 
     if (size == null || !mounted) {
       _isLoading = false;
+      _globalLoading = false;
       return;
     }
 
@@ -79,6 +88,8 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          _globalLoading = false;
+          _globalBlockedUntil = null;
           AdLogger.instance.onAdLoaded(AdFormatType.banner, adUnitId: unitId);
           if (!mounted) {
             ad.dispose();
@@ -95,6 +106,9 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
         },
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
+          _globalLoading = false;
+          _globalBlockedUntil =
+              DateTime.now().add(const Duration(seconds: 20));
           AdLogger.instance.onAdFailedToLoad(
             AdFormatType.banner,
             code: error.code,
