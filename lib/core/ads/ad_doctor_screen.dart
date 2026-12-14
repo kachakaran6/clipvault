@@ -39,6 +39,8 @@ class AdDoctorScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               _InfoTile('Ad Profile', AdConfig.activeProfile.name),
+              _InfoTile('Use Test Ads', '${AdConfig.useTestAds} (env/toggle)'),
+              _InfoTile('Banner Unit', AdConfig.bannerAdUnitId),
               _InfoTile('SDK Initialized', '${adService.isInitialized}'),
               _InfoTile('Consent Checked', '${adService.isConsentChecked}'),
               _InfoTile('adsEnabled', '$adsEnabled ($reason)'),
@@ -59,6 +61,16 @@ class AdDoctorScreen extends ConsumerWidget {
                   '${entry.value.lastResult} | loads:${entry.value.loadCount} fails:${entry.value.failCount} imp:${entry.value.impressionCount}',
                 ),
               const Divider(height: 24),
+              SwitchListTile(
+                title: const Text('Force Google Test Ads'),
+                subtitle: const Text('Prove rendering using official test IDs'),
+                value: AdConfig.forceTestAdsOverride,
+                onChanged: (val) {
+                  AdConfig.forceTestAdsOverride = val;
+                  AdLogger.instance.revision.value++;
+                },
+              ),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,

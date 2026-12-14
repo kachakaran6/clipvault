@@ -13,11 +13,13 @@ import '../ad_logger.dart';
 import '../ad_service.dart';
 
 class BannerAdWidget extends ConsumerStatefulWidget {
+  final String placement;
   final bool inline;
   final EdgeInsetsGeometry margin;
 
   const BannerAdWidget({
     super.key,
+    this.placement = 'banner_default',
     this.inline = false,
     this.margin = const EdgeInsets.symmetric(vertical: 8),
   });
@@ -27,22 +29,27 @@ class BannerAdWidget extends ConsumerStatefulWidget {
 }
 
 class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
-  static DateTime? _globalBlockedUntil;
-  static bool _globalLoading = false;
+  static final Map<String, bool> _inFlightByUnit = {};
+  static final Map<String, DateTime> _blockedUntilByUnit = {};
+  static const List<int> _backoffSeconds = [5, 15, 45, 120];
 
   BannerAd? _bannerAd;
   AdSize? _adSize;
   bool _isLoaded = false;
   bool _isLoading = false;
+  bool _useStandardFallback = false;
+  bool _skeletonExpired = false;
   int _retryAttempt = 0;
   int? _lastWidth;
   Timer? _retryTimer;
   Timer? _refreshTimer;
+  Timer? _skeletonTimer;
 
   @override
   void dispose() {
     _retryTimer?.cancel();
     _refreshTimer?.cancel();
+    _skeletonTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
   }
@@ -50,6 +57,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   void _disposeAd() {
     _retryTimer?.cancel();
     _refreshTimer?.cancel();
+    _skeletonTimer?.cancel();
     _bannerAd?.dispose();
     _bannerAd = null;
     _isLoaded = false;
@@ -58,9 +66,12 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
 
   Future<void> _loadAd(int width) async {
     if (_isLoading || !mounted) return;
+    if (!TickerMode.of(context)) return; // Do not load on hidden IndexedStack tabs
+
+    final unitId = AdConfig.bannerUnitFor(widget.placement);
     _lastWidth = width;
 
-    if (_globalLoading) {
+    if (_inFlightByUnit[unitId] == true) {
       _retryTimer?.cancel();
       _retryTimer = Timer(const Duration(seconds: 2), () {
         if (mounted && _lastWidth != null) _loadAd(_lastWidth!);
@@ -68,9 +79,9 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
       return;
     }
 
-    if (_globalBlockedUntil != null &&
-        DateTime.now().isBefore(_globalBlockedUntil!)) {
-      final wait = _globalBlockedUntil!.difference(DateTime.now());
+    final blockedUntil = _blockedUntilByUnit[unitId];
+    if (blockedUntil != null && DateTime.now().isBefore(blockedUntil)) {
+      final wait = blockedUntil.difference(DateTime.now());
       _retryTimer?.cancel();
       _retryTimer = Timer(wait + const Duration(milliseconds: 200), () {
         if (mounted && _lastWidth != null) _loadAd(_lastWidth!);
@@ -78,24 +89,47 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
       return;
     }
 
-    setState(() => _isLoading = true);
-    _globalLoading = true;
+    setState(() {
+      _isLoading = true;
+      _skeletonExpired = false;
+    });
+    _inFlightByUnit[unitId] = true;
+
+    _skeletonTimer?.cancel();
+    _skeletonTimer = Timer(const Duration(seconds: 8), () {
+      if (mounted && !_isLoaded) {
+        setState(() => _skeletonExpired = true);
+      }
+    });
 
     await AdService.instance.ensureInitialized();
-    if (!mounted) return;
-
-    final size = widget.inline
-        ? AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(width)
-        : await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
-
-    if (size == null || !mounted) {
-      _isLoading = false;
-      _globalLoading = false;
+    if (!mounted) {
+      _inFlightByUnit[unitId] = false;
       return;
     }
 
+    final AdSize? size;
+    if (_useStandardFallback) {
+      size = AdSize.banner;
+    } else if (widget.inline) {
+      size = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(width);
+    } else {
+      size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
+    }
+
+    if (size == null || !mounted) {
+      _inFlightByUnit[unitId] = false;
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
+
+    AnalyticsService.captureEvent('ad_requested', {
+      'placement': widget.placement,
+      'format': _useStandardFallback ? 'banner_320x50' : 'banner_adaptive',
+      'test_mode': AdConfig.useTestAds,
+    });
+
     _bannerAd?.dispose();
-    final unitId = AdConfig.bannerAdUnitId;
 
     final ad = BannerAd(
       adUnitId: unitId,
@@ -103,9 +137,14 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          _globalLoading = false;
-          _globalBlockedUntil = null;
+          _inFlightByUnit[unitId] = false;
+          _blockedUntilByUnit.remove(unitId);
+          _skeletonTimer?.cancel();
           AdLogger.instance.onAdLoaded(AdFormatType.banner, adUnitId: unitId);
+          AnalyticsService.captureEvent('ad_loaded', {
+            'placement': widget.placement,
+            'format': _useStandardFallback ? 'banner_320x50' : 'banner_adaptive',
+          });
           if (!mounted) {
             ad.dispose();
             return;
@@ -121,25 +160,44 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
         },
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
-          _globalLoading = false;
-          _globalBlockedUntil =
-              DateTime.now().add(const Duration(seconds: 20));
+          _inFlightByUnit[unitId] = false;
+          _skeletonTimer?.cancel();
           AdLogger.instance.onAdFailedToLoad(
             AdFormatType.banner,
             code: error.code,
             message: error.message,
             adUnitId: unitId,
           );
+          AnalyticsService.captureEvent('ad_failed', {
+            'placement': widget.placement,
+            'code': error.code,
+            'message': error.message,
+          });
           if (!mounted) return;
+
+          // Fallback: adaptive -> standard 320x50 on code 1 or 3
+          if (!_useStandardFallback && (error.code == 1 || error.code == 3)) {
+            _useStandardFallback = true;
+            AnalyticsService.captureEvent('ad_fallback', {
+              'placement': widget.placement,
+              'from': 'banner_adaptive',
+              'to': 'banner_320x50',
+            });
+          }
+
           setState(() {
             _bannerAd = null;
             _isLoaded = false;
             _isLoading = false;
           });
-          _scheduleRetry();
+          _scheduleRetry(unitId);
         },
-        onAdImpression: (_) =>
-            AdLogger.instance.onAdImpression(AdFormatType.banner),
+        onAdImpression: (_) {
+          AdLogger.instance.onAdImpression(AdFormatType.banner);
+          AnalyticsService.captureEvent('ad_impression', {
+            'placement': widget.placement,
+          });
+        },
         onAdClicked: (_) =>
             AdLogger.instance.onAdClicked(AdFormatType.banner),
       ),
@@ -148,10 +206,12 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
     await ad.load();
   }
 
-  void _scheduleRetry() {
-    if (_retryAttempt >= 3) return;
-    final delaySec = 2 << _retryAttempt; // 2s, 4s, 8s
+  void _scheduleRetry(String unitId) {
+    if (_retryAttempt >= _backoffSeconds.length) return;
+    final delaySec = _backoffSeconds[_retryAttempt];
     _retryAttempt++;
+    _blockedUntilByUnit[unitId] =
+        DateTime.now().add(Duration(seconds: delaySec));
     _retryTimer?.cancel();
     _retryTimer = Timer(Duration(seconds: delaySec), () {
       if (mounted && _lastWidth != null) {
@@ -162,7 +222,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
 
   void _scheduleRefresh() {
     _refreshTimer?.cancel();
-    _refreshTimer = Timer(AdConfig.nativeAdRefreshInterval, () {
+    _refreshTimer = Timer(AdConfig.frequency.bannerRefreshInterval, () {
       if (mounted && _lastWidth != null) {
         _loadAd(_lastWidth!);
       }
@@ -173,16 +233,16 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   Widget build(BuildContext context) {
     final adsEnabled = ref.watch(adsEnabledProvider);
     if (!adsEnabled) {
-      AnalyticsService.captureEvent('ad_debug', {
-        'step': 'banner_skipped_ads_disabled',
-        'promo_unlocked': ref.read(promoStateProvider).isUnlocked,
-        'zen_active': ref.read(zenBoostProvider).isActive,
-      });
       _disposeAd();
       return const SizedBox.shrink();
     }
 
-    if (!_isLoaded && _retryAttempt >= 3) {
+    final isTabVisible = TickerMode.of(context);
+    if (!isTabVisible && !_isLoaded) {
+      return const SizedBox.shrink();
+    }
+
+    if (!_isLoaded && _retryAttempt >= _backoffSeconds.length) {
       return const SizedBox.shrink();
     }
 
@@ -195,23 +255,24 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
               : MediaQuery.of(context).size.width.truncate();
 
           if (width > 0 &&
+              isTabVisible &&
               _bannerAd == null &&
               !_isLoading &&
-              _retryAttempt < 3) {
+              _retryAttempt < _backoffSeconds.length) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _loadAd(width);
             });
           }
 
           if (!_isLoaded || _bannerAd == null || _adSize == null) {
-            if (!_isLoading) {
+            if (!_isLoading || _skeletonExpired) {
               return const SizedBox.shrink();
             }
             final colors = AppColors.of(context);
             return Padding(
               padding: widget.margin,
               child: Container(
-                height: 60,
+                height: 52,
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: colors.surfaceAlt,
@@ -223,10 +284,12 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
 
           return Padding(
             padding: widget.margin,
-            child: SizedBox(
-              width: _adSize!.width.toDouble(),
-              height: _adSize!.height.toDouble(),
-              child: AdWidget(ad: _bannerAd!),
+            child: Center(
+              child: SizedBox(
+                width: _adSize!.width.toDouble(),
+                height: _adSize!.height.toDouble(),
+                child: AdWidget(ad: _bannerAd!),
+              ),
             ),
           );
         },

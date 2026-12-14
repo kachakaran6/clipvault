@@ -125,6 +125,13 @@ class AdConfig {
 
   static const AdProfile activeProfile = AdProfile.highYield;
 
+  /// Compile-time flag (`--dart-define=FORCE_TEST_ADS=true`) or runtime Ad Doctor override.
+  static const bool _envForceTestAds =
+      bool.fromEnvironment('FORCE_TEST_ADS', defaultValue: false);
+  static bool forceTestAdsOverride = false;
+  static bool get forceTestAds => _envForceTestAds || forceTestAdsOverride;
+  static bool get useTestAds => kDebugMode || forceTestAds;
+
   static const AdFrequencyTable highYieldTable = AdFrequencyTable(
     bannerRefreshInterval: Duration(seconds: 30),
     nativeListInterval: 4,
@@ -153,8 +160,13 @@ class AdConfig {
   static const String _iosBannerTest = 'ca-app-pub-3940256099942544/2435281174';
   static const String _iosBannerRelease = 'ca-app-pub-6721729055053884/4573620389';
 
+  static String bannerUnitFor(String placement) {
+    // Separate placement keys allow per-placement AdMob IDs & per-unit rate-limit guards.
+    return bannerAdUnitId;
+  }
+
   static String get bannerAdUnitId {
-    if (kDebugMode) {
+    if (useTestAds) {
       return defaultTargetPlatform == TargetPlatform.iOS
           ? _iosBannerTest
           : _androidBannerTest;
@@ -171,7 +183,7 @@ class AdConfig {
   static const String _iosNativeRelease = 'ca-app-pub-6721729055053884/6587366634';
 
   static String get nativeAdUnitId {
-    if (kDebugMode) {
+    if (useTestAds) {
       return defaultTargetPlatform == TargetPlatform.iOS
           ? _iosNativeTest
           : _androidNativeTest;
@@ -188,7 +200,7 @@ class AdConfig {
   static const String _iosInterstitialRelease = 'ca-app-pub-6721729055053884/2600467279';
 
   static String get interstitialAdUnitId {
-    if (kDebugMode) {
+    if (useTestAds) {
       return defaultTargetPlatform == TargetPlatform.iOS
           ? _iosInterstitialTest
           : _androidInterstitialTest;
@@ -205,7 +217,7 @@ class AdConfig {
   static const String _iosRewardedRelease = 'ca-app-pub-6721729055053884/1172543374';
 
   static String get rewardedAdUnitId {
-    if (kDebugMode) {
+    if (useTestAds) {
       return defaultTargetPlatform == TargetPlatform.iOS
           ? _iosRewardedTest
           : _androidRewardedTest;
@@ -230,7 +242,7 @@ class AdConfig {
   static const String _iosAppOpenRelease = 'ca-app-pub-6721729055053884/2600467279';
 
   static String get appOpenAdUnitId {
-    if (kDebugMode) {
+    if (useTestAds) {
       return defaultTargetPlatform == TargetPlatform.iOS
           ? _iosAppOpenTest
           : _androidAppOpenTest;

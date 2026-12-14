@@ -498,12 +498,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               ),
             ),
             const SizedBox(height: 6),
-
-            // Content List / Grid grouped by date
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: BannerAdWidget(),
+              child: BannerAdWidget(placement: 'banner_library'),
             ),
+
+            // Content List / Grid grouped by date
             Expanded(
               child: filteredGroups.isEmpty
                   ? const EmptyState(
@@ -735,11 +735,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           const SizedBox(height: 2),
           Row(
             children: [
-              const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: BannerAdWidget(),
-            ),
-            Expanded(
+              Expanded(
                 child: Text(
                   Formatters.formatBytes(item.fileSizeBytes),
                   style: AppTypography.caption(context).copyWith(fontSize: 11),
@@ -890,11 +886,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           const SizedBox(height: 2),
           Row(
             children: [
-              const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: BannerAdWidget(),
-            ),
-            Expanded(
+              Expanded(
                 child: Text(
                   '${group.itemCount} files • ${Formatters.formatBytes(group.totalSizeBytes)}',
                   style: AppTypography.caption(context).copyWith(fontSize: 11),
@@ -998,11 +990,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               const SizedBox(width: 12),
 
               // Title (2 lines wrap) & metadata
-              const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: BannerAdWidget(),
-            ),
-            Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1201,11 +1189,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               const SizedBox(width: 12),
 
               // Title & Collection details
-              const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: BannerAdWidget(),
-            ),
-            Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1224,11 +1208,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       children: [
                         CategoryBadge(category: category, compact: true),
                         const SizedBox(width: 8),
-                        const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: BannerAdWidget(),
-            ),
-            Expanded(
+                        Expanded(
                           child: Text(
                             '${group.itemCount} files · ${Formatters.formatBytes(group.totalSizeBytes)}',
                             style: AppTypography.caption(context).copyWith(
