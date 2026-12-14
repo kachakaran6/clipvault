@@ -57,14 +57,29 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   }
 
   Future<void> _loadAd(int width) async {
-    if (_isLoading || _globalLoading || !mounted) return;
-    if (_globalBlockedUntil != null &&
-        DateTime.now().isBefore(_globalBlockedUntil!)) {
+    if (_isLoading || !mounted) return;
+    _lastWidth = width;
+
+    if (_globalLoading) {
+      _retryTimer?.cancel();
+      _retryTimer = Timer(const Duration(seconds: 2), () {
+        if (mounted && _lastWidth != null) _loadAd(_lastWidth!);
+      });
       return;
     }
-    _isLoading = true;
+
+    if (_globalBlockedUntil != null &&
+        DateTime.now().isBefore(_globalBlockedUntil!)) {
+      final wait = _globalBlockedUntil!.difference(DateTime.now());
+      _retryTimer?.cancel();
+      _retryTimer = Timer(wait + const Duration(milliseconds: 200), () {
+        if (mounted && _lastWidth != null) _loadAd(_lastWidth!);
+      });
+      return;
+    }
+
+    setState(() => _isLoading = true);
     _globalLoading = true;
-    _lastWidth = width;
 
     await AdService.instance.ensureInitialized();
     if (!mounted) return;
@@ -189,7 +204,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
           }
 
           if (!_isLoaded || _bannerAd == null || _adSize == null) {
-            if (_retryAttempt > 0) {
+            if (!_isLoading) {
               return const SizedBox.shrink();
             }
             final colors = AppColors.of(context);
@@ -208,14 +223,10 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
 
           return Padding(
             padding: widget.margin,
-            child: AnimatedOpacity(
-              opacity: _isLoaded ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 250),
-              child: SizedBox(
-                width: _adSize!.width.toDouble(),
-                height: _adSize!.height.toDouble(),
-                child: AdWidget(ad: _bannerAd!),
-              ),
+            child: SizedBox(
+              width: _adSize!.width.toDouble(),
+              height: _adSize!.height.toDouble(),
+              child: AdWidget(ad: _bannerAd!),
             ),
           );
         },
