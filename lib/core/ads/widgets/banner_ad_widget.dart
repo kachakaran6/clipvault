@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../../services/analytics_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_radii.dart';
 import '../ad_config.dart';
@@ -143,6 +144,11 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   Widget build(BuildContext context) {
     final adsEnabled = ref.watch(adsEnabledProvider);
     if (!adsEnabled) {
+      AnalyticsService.captureEvent('ad_debug', {
+        'step': 'banner_skipped_ads_disabled',
+        'promo_unlocked': ref.read(promoStateProvider).isUnlocked,
+        'zen_active': ref.read(zenBoostProvider).isActive,
+      });
       _disposeAd();
       return const SizedBox.shrink();
     }

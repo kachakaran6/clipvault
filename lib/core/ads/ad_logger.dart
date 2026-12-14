@@ -94,6 +94,10 @@ class AdLogger {
       ),
     );
     debugPrint('[ADS] onAdLoaded(${format.name}) unit=$adUnitId');
+    AnalyticsService.captureEvent('ad_debug', {
+      'step': '${format.name}_loaded',
+      if (adUnitId != null) 'ad_unit_id': adUnitId,
+    });
   }
 
   void onAdFailedToLoad(
