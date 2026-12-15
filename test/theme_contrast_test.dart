@@ -1,0 +1,42 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:media_saver/core/theme/app_colors.dart';
+import 'package:media_saver/core/theme/theme_controller.dart';
+
+double _relativeLuminance(Color c) {
+  double channel(double v) =>
+      v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  final r = channel(c.r);
+  final g = channel(c.g);
+  final b = channel(c.b);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+double _contrastRatio(Color a, Color b) {
+  final l1 = _relativeLuminance(a);
+  final l2 = _relativeLuminance(b);
+  final lighter = math.max(l1, l2);
+  final darker = math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+void main() {
+  group('WCAG AA Contrast across all 5 accents x 2 modes', () {
+    for (final accent in AppAccentTheme.values) {
+      test('${accent.key} light meets >= 4.5:1', () {
+        final c = AppColors.lightOf(accent);
+        expect(_contrastRatio(c.textPrimary, c.background), greaterThanOrEqualTo(4.5));
+        expect(_contrastRatio(c.textPrimary, c.surface), greaterThanOrEqualTo(4.5));
+        expect(_contrastRatio(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
+      });
+
+      test('${accent.key} dark meets >= 4.5:1', () {
+        final c = AppColors.darkOf(accent);
+        expect(_contrastRatio(c.textPrimary, c.background), greaterThanOrEqualTo(4.5));
+        expect(_contrastRatio(c.textPrimary, c.surface), greaterThanOrEqualTo(4.5));
+        expect(_contrastRatio(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
+      });
+    }
+  });
+}

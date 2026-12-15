@@ -23,6 +23,7 @@ import '../../downloads/domain/download_item.dart';
 import '../../downloads/presentation/download_controller.dart';
 import '../../history/presentation/history_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../tools/hub/tools_hub_screen.dart';
 import '../../whatsapp_status/presentation/whatsapp_status_screen.dart';
 import 'album_details_sheet.dart';
 import 'inspect_controller.dart';
@@ -355,6 +356,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               index: _currentTab,
               children: [
                 _buildHomeBody(context, inspectState, activeDownload, allHistory, orbState),
+                const ToolsHubScreen(isEmbedded: true),
                 const WhatsAppStatusScreen(isEmbedded: true),
                 const HistoryScreen(isEmbedded: true),
                 const SettingsScreen(isEmbedded: true),
@@ -371,7 +373,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ? Formatters.formatSpeed(activeDownload.progress!.speedBytesPerSecond)
             : null,
         onDestinationSelected: (index) {
-          const screens = ['home', 'status', 'library', 'settings'];
+          const screens = ['home', 'tools', 'status', 'library', 'settings'];
           if (index >= 0 && index < screens.length) {
             ref.read(interstitialManagerProvider).setActiveScreen(screens[index]);
           }
@@ -632,7 +634,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           if (activeDownload.isDownloading) ...[
             NativeAdCard(
               height: 220,
-              onRemoveAdsTap: () => setState(() => _currentTab = 3),
+              onRemoveAdsTap: () => setState(() => _currentTab = 4),
             ),
             const SizedBox(height: 16),
           ],
@@ -647,7 +649,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   : null,
               onTap: () {
                 if (activeDownload.isDownloading) {
-                  setState(() => _currentTab = 2);
+                  setState(() => _currentTab = 3);
                 } else if (_urlController.text.trim().isNotEmpty) {
                   _inspectAndDownload();
                 } else if (_clipboardDetectedUrl != null) {
@@ -718,7 +720,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           SectionHeader(
             title: 'Recently Saved',
             actionLabel: completedDownloads.isNotEmpty ? 'See all' : null,
-            onAction: () => setState(() => _currentTab = 2),
+            onAction: () => setState(() => _currentTab = 3),
           ),
           const SizedBox(height: 12),
 
