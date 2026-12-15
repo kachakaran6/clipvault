@@ -109,6 +109,7 @@ class _MediaSaverAppState extends ConsumerState<MediaSaverApp>
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
+    final accentTheme = ref.watch(accentThemeProvider);
     final isOnboardingDone = ref.watch(preferencesServiceProvider).isOnboardingDone;
 
     return MaterialApp(
@@ -116,9 +117,10 @@ class _MediaSaverAppState extends ConsumerState<MediaSaverApp>
       navigatorKey: navigatorKey,
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme(),
-      darkTheme: AppTheme.darkTheme(),
+      theme: AppTheme.lightTheme(accentTheme),
+      darkTheme: AppTheme.darkTheme(accentTheme),
       themeMode: themeMode,
+      themeAnimationDuration: const Duration(milliseconds: 300),
       home: isOnboardingDone ? const HomeScreen() : const OnboardingScreen(),
     );
   }
