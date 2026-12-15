@@ -65,7 +65,7 @@ class _BatchQueueScreenState extends ConsumerState<BatchQueueScreen> {
 
     final first = _selected.first;
     Navigator.of(context).pop();
-    await ref.read(inspectControllerProvider.notifier).inspect(first);
+    await ref.read(inspectControllerProvider.notifier).checkUrl(first);
   }
 
   @override
