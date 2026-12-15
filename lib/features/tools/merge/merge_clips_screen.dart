@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/media_engine/media_job.dart';
+import '../../../core/media_source/media_source_sheet.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/video_editor_service.dart';
 import '../../../core/storage/history_repository.dart';
@@ -31,11 +32,12 @@ class _MergeClipsScreenState extends ConsumerState<MergeClipsScreen> {
   }
 
   Future<void> _addClip() async {
-    final item = await LibraryFilePickerSheet.pickFile(
+    final item = await MediaSourceSheet.pickFile(
       context,
       ref,
       title: 'Add Video Clip',
-      videoOnly: true,
+      filter: MediaToolFilter.video,
+      toolName: 'merge',
     );
     if (item != null && mounted) {
       setState(() => _selected.add(item));

@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/ads/ad_gate.dart';
 import '../../../core/crypto/vault_crypto_service.dart';
+import '../../../core/media_source/media_source_sheet.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/share/share_intent_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -185,6 +186,31 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     }
   }
 
+  Future<void> _importToVault() async {
+    final item = await MediaSourceSheet.pickFile(
+      context,
+      ref,
+      title: 'Import to Private Vault',
+      filter: MediaToolFilter.any,
+      toolName: 'vault',
+    );
+    if (item == null || !mounted) return;
+    final src = File(item.filePath);
+    if (!src.existsSync()) return;
+    final key = await _getOrCreateKey();
+    final plain = await src.readAsBytes();
+    final cipher = VaultCryptoService.encryptBytes(plain, key);
+    final dir = await _vaultDir();
+    final outName = '${p.basename(item.filePath)}.cvault';
+    await File(p.join(dir.path, outName)).writeAsBytes(cipher, flush: true);
+    await _loadVaultFiles();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Encrypted and added to Vault.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -285,6 +311,11 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
         title: const Text('Private Vault'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.add_rounded),
+            tooltip: 'Import from phone',
+            onPressed: _importToVault,
+          ),
+          IconButton(
             icon: const Icon(Icons.lock_outline_rounded),
             tooltip: 'Lock Vault',
             onPressed: () => setState(() => _unlocked = false),
@@ -302,9 +333,15 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                     Text('Vault is empty', style: AppTypography.title(context)),
                     const SizedBox(height: 4),
                     Text(
-                      'Move private files here from Library.',
+                      'Move private files from Library or import from phone.',
                       style: AppTypography.caption(context)
                           .copyWith(color: colors.textSecondary),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _importToVault,
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Import from phone'),
                     ),
                   ],
                 ),

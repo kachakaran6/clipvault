@@ -29,6 +29,7 @@ class PreferencesService {
   static const _keyAutoRetry = 'auto_retry_downloads';
   static const _keyDynamicAccent = 'dynamic_accent_color';
   static const _keyAccentTheme = 'app_accent_theme_name';
+  static const _keyPureBlackDark = 'pure_black_dark_mode';
   static const _keyOnboardingDone = 'onboarding_completed';
 
   bool get hasAcceptedDisclaimer => _prefs.getBool(_keyDisclaimer) ?? false;
@@ -135,6 +136,13 @@ class PreferencesService {
 
   Future<void> setAccentThemeName(String value) async {
     await _prefs.setString(_keyAccentTheme, value);
+  }
+
+  // Pure black in dark mode (default: true)
+  bool get pureBlackDark => _prefs.getBool(_keyPureBlackDark) ?? true;
+
+  Future<void> setPureBlackDark(bool value) async {
+    await _prefs.setBool(_keyPureBlackDark, value);
   }
 
   // Onboarding completion flag

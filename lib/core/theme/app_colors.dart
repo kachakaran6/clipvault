@@ -80,201 +80,88 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static AppColors lightOf([AppAccentTheme accentTheme = AppAccentTheme.lagoon]) {
+    final Color p;
     switch (accentTheme) {
       case AppAccentTheme.sapphire:
-        return const AppColors(
-          background: Color(0xFFF4F7FB),
-          surface: Color(0xFFFFFFFF),
-          surfaceAlt: Color(0xFFEBF1F7),
-          outline: Color(0xFFD2DFEC),
-          textPrimary: Color(0xFF0D1B2A),
-          textSecondary: Color(0xFF546E7A),
-          textTertiary: Color(0xFF8298A5),
-          primary: Color(0xFF1565C0),
-          onPrimary: Color(0xFFFFFFFF),
-          primaryContainer: Color(0xFFD7E9FB),
-          accent: Color(0xFFFF9100),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF1565C0),
-          categoryClips: Color(0xFFFF6A5C),
-          categoryMusic: Color(0xFF2FCB8B),
-          categoryStatus: Color(0xFFF5B301),
-          success: Color(0xFF1E9E6A),
-          warning: Color(0xFFE39B0B),
-          error: Color(0xFFE0474C),
-          info: Color(0xFF1565C0),
-        );
+        p = const Color(0xFF1F5FD1);
       case AppAccentTheme.emerald:
-        return const AppColors(
-          background: Color(0xFFF4F7F4),
-          surface: Color(0xFFFFFFFF),
-          surfaceAlt: Color(0xFFEAF1EB),
-          outline: Color(0xFFD0DDD2),
-          textPrimary: Color(0xFF0F1E13),
-          textSecondary: Color(0xFF526956),
-          textTertiary: Color(0xFF819A86),
-          primary: Color(0xFF166534),
-          onPrimary: Color(0xFFFFFFFF),
-          primaryContainer: Color(0xFFDCFCE7),
-          accent: Color(0xFFEAB308),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF3E86F5),
-          categoryClips: Color(0xFFFF6A5C),
-          categoryMusic: Color(0xFF166534),
-          categoryStatus: Color(0xFFEAB308),
-          success: Color(0xFF166534),
-          warning: Color(0xFFE39B0B),
-          error: Color(0xFFE0474C),
-          info: Color(0xFF3E86F5),
-        );
+        p = const Color(0xFF2E7D32);
       case AppAccentTheme.rose:
-        return const AppColors(
-          background: Color(0xFFFAF5F7),
-          surface: Color(0xFFFFFFFF),
-          surfaceAlt: Color(0xFFF3E8EC),
-          outline: Color(0xFFE7D3DC),
-          textPrimary: Color(0xFF240E18),
-          textSecondary: Color(0xFF755162),
-          textTertiary: Color(0xFFA17F90),
-          primary: Color(0xFFBE185D),
-          onPrimary: Color(0xFFFFFFFF),
-          primaryContainer: Color(0xFFFCE7F3),
-          accent: Color(0xFFF97316),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF3E86F5),
-          categoryClips: Color(0xFFBE185D),
-          categoryMusic: Color(0xFF2FCB8B),
-          categoryStatus: Color(0xFFF97316),
-          success: Color(0xFF1E9E6A),
-          warning: Color(0xFFF97316),
-          error: Color(0xFFE0474C),
-          info: Color(0xFF3E86F5),
-        );
+        p = const Color(0xFFC2305A);
       case AppAccentTheme.amethyst:
-        return const AppColors(
-          background: Color(0xFFF7F4FA),
-          surface: Color(0xFFFFFFFF),
-          surfaceAlt: Color(0xFFEFE9F6),
-          outline: Color(0xFFDED4E9),
-          textPrimary: Color(0xFF1C0D2E),
-          textSecondary: Color(0xFF6B5580),
-          textTertiary: Color(0xFF9783AA),
-          primary: Color(0xFF7E22CE),
-          onPrimary: Color(0xFFFFFFFF),
-          primaryContainer: Color(0xFFF3E8FF),
-          accent: Color(0xFFF59E0B),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF3E86F5),
-          categoryClips: Color(0xFFFF6A5C),
-          categoryMusic: Color(0xFF7E22CE),
-          categoryStatus: Color(0xFFF59E0B),
-          success: Color(0xFF1E9E6A),
-          warning: Color(0xFFF59E0B),
-          error: Color(0xFFE0474C),
-          info: Color(0xFF7E22CE),
-        );
+        p = const Color(0xFF7A3FD1);
       case AppAccentTheme.lagoon:
-        return light;
+        p = const Color(0xFF0A6B6B);
     }
+    return AppColors(
+      background: const Color(0xFFF6F3EC),
+      surface: const Color(0xFFFFFFFF),
+      surfaceAlt: const Color(0xFFEEEBE3),
+      outline: const Color(0xFFDDD9CF),
+      textPrimary: const Color(0xFF11191B),
+      textSecondary: const Color(0xFF5B6B6E),
+      textTertiary: const Color(0xFF8A9899),
+      primary: p,
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: p.withValues(alpha: 0.14),
+      accent: const Color(0xFFFFAA1D),
+      onAccent: const Color(0xFF2A1B00),
+      categoryVideo: const Color(0xFF3E86F5),
+      categoryClips: const Color(0xFFFF6A5C),
+      categoryMusic: const Color(0xFF2FCB8B),
+      categoryStatus: const Color(0xFFF5B301),
+      success: const Color(0xFF1E9E6A),
+      warning: const Color(0xFFE39B0B),
+      error: const Color(0xFFE0474C),
+      info: const Color(0xFF3E86F5),
+    );
   }
 
-  static AppColors darkOf([AppAccentTheme accentTheme = AppAccentTheme.lagoon]) {
+  static AppColors darkOf([
+    AppAccentTheme accentTheme = AppAccentTheme.lagoon,
+    bool pureBlack = false,
+  ]) {
+    final Color p;
+    final Color onP;
     switch (accentTheme) {
       case AppAccentTheme.sapphire:
-        return const AppColors(
-          background: Color(0xFF090E16),
-          surface: Color(0xFF101724),
-          surfaceAlt: Color(0xFF172132),
-          outline: Color(0xFF233249),
-          textPrimary: Color(0xFFE6F0FA),
-          textSecondary: Color(0xFF9AB1C7),
-          textTertiary: Color(0xFF667E96),
-          primary: Color(0xFF4DA3FF),
-          onPrimary: Color(0xFF001E3C),
-          primaryContainer: Color(0xFF0E2C4D),
-          accent: Color(0xFFFFB74D),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF4DA3FF),
-          categoryClips: Color(0xFFFF8578),
-          categoryMusic: Color(0xFF4BE4A4),
-          categoryStatus: Color(0xFFFFC933),
-          success: Color(0xFF1E9E6A),
-          warning: Color(0xFFE39B0B),
-          error: Color(0xFFE0474C),
-          info: Color(0xFF4DA3FF),
-        );
+        p = const Color(0xFF8AB0FF);
+        onP = const Color(0xFF00164A);
       case AppAccentTheme.emerald:
-        return const AppColors(
-          background: Color(0xFF08100B),
-          surface: Color(0xFF0F1E14),
-          surfaceAlt: Color(0xFF172C1E),
-          outline: Color(0xFF24412D),
-          textPrimary: Color(0xFFE7F8ED),
-          textSecondary: Color(0xFF98BCA2),
-          textTertiary: Color(0xFF668C70),
-          primary: Color(0xFF4ADE80),
-          onPrimary: Color(0xFF052E16),
-          primaryContainer: Color(0xFF143820),
-          accent: Color(0xFFFACC15),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF5C9CFF),
-          categoryClips: Color(0xFFFF8578),
-          categoryMusic: Color(0xFF4ADE80),
-          categoryStatus: Color(0xFFFACC15),
-          success: Color(0xFF4ADE80),
-          warning: Color(0xFFE39B0B),
-          error: Color(0xFFE0474C),
-          info: Color(0xFF3E86F5),
-        );
+        p = const Color(0xFF86DB92);
+        onP = const Color(0xFF00390F);
       case AppAccentTheme.rose:
-        return const AppColors(
-          background: Color(0xFF12090E),
-          surface: Color(0xFF1D1017),
-          surfaceAlt: Color(0xFF291822),
-          outline: Color(0xFF3F2634),
-          textPrimary: Color(0xFFFAECF2),
-          textSecondary: Color(0xFFC7A1B2),
-          textTertiary: Color(0xFF946F81),
-          primary: Color(0xFFF472B6),
-          onPrimary: Color(0xFF500724),
-          primaryContainer: Color(0xFF4A152E),
-          accent: Color(0xFFFB923C),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF5C9CFF),
-          categoryClips: Color(0xFFF472B6),
-          categoryMusic: Color(0xFF4BE4A4),
-          categoryStatus: Color(0xFFFB923C),
-          success: Color(0xFF1E9E6A),
-          warning: Color(0xFFFB923C),
-          error: Color(0xFFE0474C),
-          info: Color(0xFF3E86F5),
-        );
+        p = const Color(0xFFFF9DB8);
+        onP = const Color(0xFF4A0A22);
       case AppAccentTheme.amethyst:
-        return const AppColors(
-          background: Color(0xFF0F0A17),
-          surface: Color(0xFF1A1127),
-          surfaceAlt: Color(0xFF251937),
-          outline: Color(0xFF3A2952),
-          textPrimary: Color(0xFFF3ECFA),
-          textSecondary: Color(0xFFBAA7CE),
-          textTertiary: Color(0xFF88739E),
-          primary: Color(0xFFC084FC),
-          onPrimary: Color(0xFF38086B),
-          primaryContainer: Color(0xFF3B135E),
-          accent: Color(0xFFFBBF24),
-          onAccent: Color(0xFF2A1B00),
-          categoryVideo: Color(0xFF5C9CFF),
-          categoryClips: Color(0xFFFF8578),
-          categoryMusic: Color(0xFFC084FC),
-          categoryStatus: Color(0xFFFBBF24),
-          success: Color(0xFF1E9E6A),
-          warning: Color(0xFFFBBF24),
-          error: Color(0xFFE0474C),
-          info: Color(0xFFC084FC),
-        );
+        p = const Color(0xFFCDB0FF);
+        onP = const Color(0xFF2B0B63);
       case AppAccentTheme.lagoon:
-        return dark;
+        p = const Color(0xFF3FD8C4);
+        onP = const Color(0xFF00201C);
     }
+    return AppColors(
+      background: pureBlack ? const Color(0xFF000000) : const Color(0xFF0A0A0B),
+      surface: const Color(0xFF141415),
+      surfaceAlt: const Color(0xFF1C1C1E),
+      outline: const Color(0xFF2C2C2F),
+      textPrimary: const Color(0xFFF2F2F3),
+      textSecondary: const Color(0xFFA1A1A6),
+      textTertiary: const Color(0xFF6E6E73),
+      primary: p,
+      onPrimary: onP,
+      primaryContainer: p.withValues(alpha: 0.16),
+      accent: const Color(0xFFFFC24D),
+      onAccent: const Color(0xFF2A1B00),
+      categoryVideo: const Color(0xFF5C9CFF),
+      categoryClips: const Color(0xFFFF8578),
+      categoryMusic: const Color(0xFF4BE4A4),
+      categoryStatus: const Color(0xFFFFC933),
+      success: const Color(0xFF1E9E6A),
+      warning: const Color(0xFFE39B0B),
+      error: const Color(0xFFE0474C),
+      info: const Color(0xFF3E86F5),
+    );
   }
 
   // ─── Dark Mode Tokens (Ink-teal black + Lagoon glow + Amber) ─────────────

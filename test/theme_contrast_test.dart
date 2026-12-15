@@ -39,4 +39,42 @@ void main() {
       });
     }
   });
+
+  group('Neutral-surface & Amber CTA invariance across all 5 accents', () {
+    test('light mode backgrounds, surfaces, and Amber CTA stay identical', () {
+      final baseline = AppColors.lightOf(AppAccentTheme.lagoon);
+      for (final accent in AppAccentTheme.values) {
+        final c = AppColors.lightOf(accent);
+        expect(c.background, equals(baseline.background));
+        expect(c.surface, equals(baseline.surface));
+        expect(c.surfaceAlt, equals(baseline.surfaceAlt));
+        expect(c.outline, equals(baseline.outline));
+        expect(c.textPrimary, equals(baseline.textPrimary));
+        expect(c.textSecondary, equals(baseline.textSecondary));
+        expect(c.textTertiary, equals(baseline.textTertiary));
+        expect(c.accent, equals(baseline.accent));
+        expect(c.onAccent, equals(baseline.onAccent));
+      }
+    });
+
+    test('dark mode backgrounds, surfaces, and Amber CTA stay identical', () {
+      final baseline = AppColors.darkOf(AppAccentTheme.lagoon, true);
+      final nonPureBaseline = AppColors.darkOf(AppAccentTheme.lagoon, false);
+      expect(baseline.background, equals(const Color(0xFF000000)));
+      expect(nonPureBaseline.background, equals(const Color(0xFF0A0A0B)));
+
+      for (final accent in AppAccentTheme.values) {
+        final c = AppColors.darkOf(accent, true);
+        expect(c.background, equals(baseline.background));
+        expect(c.surface, equals(baseline.surface));
+        expect(c.surfaceAlt, equals(baseline.surfaceAlt));
+        expect(c.outline, equals(baseline.outline));
+        expect(c.textPrimary, equals(baseline.textPrimary));
+        expect(c.textSecondary, equals(baseline.textSecondary));
+        expect(c.textTertiary, equals(baseline.textTertiary));
+        expect(c.accent, equals(baseline.accent));
+        expect(c.onAccent, equals(baseline.onAccent));
+      }
+    });
+  });
 }

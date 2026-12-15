@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/ads/ad_gate.dart';
-import '../core/ads/ad_gate.dart';
 import '../core/ads/ad_service.dart';
 import '../core/ads/frequency_cap.dart';
 import '../core/config/app_config.dart';
@@ -110,6 +109,7 @@ class _MediaSaverAppState extends ConsumerState<MediaSaverApp>
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
     final accentTheme = ref.watch(accentThemeProvider);
+    final pureBlack = ref.watch(pureBlackDarkProvider);
     final isOnboardingDone = ref.watch(preferencesServiceProvider).isOnboardingDone;
 
     return MaterialApp(
@@ -118,7 +118,7 @@ class _MediaSaverAppState extends ConsumerState<MediaSaverApp>
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme(accentTheme),
-      darkTheme: AppTheme.darkTheme(accentTheme),
+      darkTheme: AppTheme.darkTheme(accentTheme, pureBlack),
       themeMode: themeMode,
       themeAnimationDuration: const Duration(milliseconds: 300),
       home: isOnboardingDone ? const HomeScreen() : const OnboardingScreen(),

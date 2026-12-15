@@ -94,3 +94,20 @@ class AccentThemeNotifier extends Notifier<AppAccentTheme> {
 
 final accentThemeProvider =
     NotifierProvider<AccentThemeNotifier, AppAccentTheme>(AccentThemeNotifier.new);
+
+class PureBlackDarkNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    final prefs = ref.watch(preferencesServiceProvider);
+    return prefs.pureBlackDark;
+  }
+
+  Future<void> setPureBlack(bool value) async {
+    state = value;
+    final prefs = ref.read(preferencesServiceProvider);
+    await prefs.setPureBlackDark(value);
+  }
+}
+
+final pureBlackDarkProvider =
+    NotifierProvider<PureBlackDarkNotifier, bool>(PureBlackDarkNotifier.new);

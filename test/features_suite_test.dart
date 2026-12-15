@@ -2,8 +2,10 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_saver/core/crypto/vault_crypto_service.dart';
 import 'package:media_saver/core/media_engine/media_job.dart';
+import 'package:media_saver/core/media_source/media_source_sheet.dart';
 import 'package:media_saver/features/clipboard/clipboard_watcher.dart';
 import 'package:media_saver/features/referral/referral_service.dart';
+import 'package:media_saver/features/tools/ringtone/ringtone_math.dart';
 
 void main() {
   group('MediaJobQueue & Bitrate Math', () {
@@ -106,6 +108,68 @@ void main() {
       expect(watcher.detectNewLink(url), equals(url));
       watcher.dismissLink(url);
       expect(watcher.detectNewLink(url), isNull);
+    });
+  });
+
+  group('RingtoneMath & MediaToolFilter', () {
+    test('clampRingtoneRange enforces min length and total bounds', () {
+      final r = clampRingtoneRange(
+        start: const Duration(seconds: 25),
+        end: const Duration(seconds: 40),
+        total: const Duration(seconds: 30),
+      );
+      expect(r.start, equals(const Duration(seconds: 25)));
+      expect(r.end, equals(const Duration(seconds: 30)));
+      expect(r.length, equals(const Duration(seconds: 5)));
+    });
+
+    test('computeRingtoneFadeVolume ramps in and out smoothly', () {
+      const len = Duration(seconds: 10);
+      expect(
+        computeRingtoneFadeVolume(
+          positionInSelection: Duration.zero,
+          selectionLength: len,
+          fadeIn: true,
+          fadeOut: true,
+        ),
+        equals(0.0),
+      );
+      expect(
+        computeRingtoneFadeVolume(
+          positionInSelection: const Duration(milliseconds: 500),
+          selectionLength: len,
+          fadeIn: true,
+          fadeOut: true,
+        ),
+        closeTo(0.5, 0.01),
+      );
+      expect(
+        computeRingtoneFadeVolume(
+          positionInSelection: const Duration(seconds: 5),
+          selectionLength: len,
+          fadeIn: true,
+          fadeOut: true,
+        ),
+        equals(1.0),
+      );
+      expect(
+        computeRingtoneFadeVolume(
+          positionInSelection: const Duration(milliseconds: 9500),
+          selectionLength: len,
+          fadeIn: true,
+          fadeOut: true,
+        ),
+        closeTo(0.5, 0.01),
+      );
+    });
+
+    test('matchesToolFilter filters video, audio, image, and any accurately', () {
+      expect(matchesToolFilter('/tmp/clip.mp4', MediaToolFilter.video), isTrue);
+      expect(matchesToolFilter('/tmp/song.mp3', MediaToolFilter.video), isFalse);
+      expect(matchesToolFilter('/tmp/song.mp3', MediaToolFilter.audioOrVideo), isTrue);
+      expect(matchesToolFilter('/tmp/clip.mp4', MediaToolFilter.audioOrVideo), isTrue);
+      expect(matchesToolFilter('/tmp/pic.jpg', MediaToolFilter.videoOrImage), isTrue);
+      expect(matchesToolFilter('/tmp/doc.pdf', MediaToolFilter.any), isTrue);
     });
   });
 }

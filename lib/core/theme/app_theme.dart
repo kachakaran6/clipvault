@@ -29,6 +29,7 @@ class AppTheme {
       surface: colors.surface,
       onSurface: colors.textPrimary,
       surfaceContainerHighest: colors.surfaceAlt,
+      surfaceTint: Colors.transparent,
       outline: colors.outline,
       outlineVariant: colors.outline.withValues(alpha: 0.5),
       error: colors.error,
@@ -176,8 +177,11 @@ class AppTheme {
   }
 
   // ─── Dark Theme ────────────────────────────────────────────────────────────
-  static ThemeData darkTheme([AppAccentTheme accentTheme = AppAccentTheme.lagoon]) {
-    final colors = AppColors.darkOf(accentTheme);
+  static ThemeData darkTheme([
+    AppAccentTheme accentTheme = AppAccentTheme.lagoon,
+    bool pureBlack = true,
+  ]) {
+    final colors = AppColors.darkOf(accentTheme, pureBlack);
     final colorScheme = ColorScheme.dark(
       primary: colors.primary,
       onPrimary: colors.onPrimary,
@@ -188,6 +192,7 @@ class AppTheme {
       surface: colors.surface,
       onSurface: colors.textPrimary,
       surfaceContainerHighest: colors.surfaceAlt,
+      surfaceTint: Colors.transparent,
       outline: colors.outline,
       outlineVariant: colors.outline.withValues(alpha: 0.5),
       error: colors.error,

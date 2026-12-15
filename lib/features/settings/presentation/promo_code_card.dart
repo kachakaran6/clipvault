@@ -372,7 +372,7 @@ class _PromoCodeCardState extends ConsumerState<PromoCodeCard>
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Join Telegram channel to get promo codes',
+                        'Get promo codes',
                         style: AppTypography.caption(context).copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w600,

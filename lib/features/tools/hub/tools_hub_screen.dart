@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/media_source/media_source_sheet.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_typography.dart';
@@ -11,7 +12,6 @@ import '../crop/crop_resize_screen.dart';
 import '../gif_sticker/gif_sticker_screen.dart';
 import '../merge/merge_clips_screen.dart';
 import '../ringtone/ringtone_cutter_screen.dart';
-import '../shared/tool_widgets.dart';
 
 class ToolsHubScreen extends ConsumerWidget {
   final bool isEmbedded;
@@ -29,11 +29,12 @@ class ToolsHubScreen extends ConsumerWidget {
         subtitle: 'Shrink video size for sharing',
         tint: colors.categoryVideo,
         onTap: () async {
-          final item = await LibraryFilePickerSheet.pickFile(
+          final item = await MediaSourceSheet.pickFile(
             context,
             ref,
             title: 'Pick Video to Compress',
-            videoOnly: true,
+            filter: MediaToolFilter.video,
+            toolName: 'compressor',
           );
           if (item != null && context.mounted) {
             Navigator.of(context).push(
@@ -48,11 +49,12 @@ class ToolsHubScreen extends ConsumerWidget {
         subtitle: 'Create looping GIFs & stickers',
         tint: colors.categoryClips,
         onTap: () async {
-          final item = await LibraryFilePickerSheet.pickFile(
+          final item = await MediaSourceSheet.pickFile(
             context,
             ref,
             title: 'Pick Video for GIF / Sticker',
-            videoOnly: true,
+            filter: MediaToolFilter.gifSticker,
+            toolName: 'gif_sticker',
           );
           if (item != null && context.mounted) {
             Navigator.of(context).push(
@@ -67,10 +69,12 @@ class ToolsHubScreen extends ConsumerWidget {
         subtitle: 'Cut & set custom ringtones',
         tint: colors.categoryMusic,
         onTap: () async {
-          final item = await LibraryFilePickerSheet.pickFile(
+          final item = await MediaSourceSheet.pickFile(
             context,
             ref,
             title: 'Pick Audio or Video',
+            filter: MediaToolFilter.audioOrVideo,
+            toolName: 'ringtone',
           );
           if (item != null && context.mounted) {
             Navigator.of(context).push(
@@ -98,11 +102,12 @@ class ToolsHubScreen extends ConsumerWidget {
         subtitle: '9:16, 1:1, 4:5, 16:9 presets',
         tint: colors.categoryStatus,
         onTap: () async {
-          final item = await LibraryFilePickerSheet.pickFile(
+          final item = await MediaSourceSheet.pickFile(
             context,
             ref,
-            title: 'Pick Video to Crop',
-            videoOnly: true,
+            title: 'Pick Video or Image to Crop',
+            filter: MediaToolFilter.videoOrImage,
+            toolName: 'crop',
           );
           if (item != null && context.mounted) {
             Navigator.of(context).push(
@@ -125,8 +130,8 @@ class ToolsHubScreen extends ConsumerWidget {
       _ToolSpec(
         icon: Icons.playlist_play_rounded,
         title: 'Batch Queue',
-        subtitle: 'Paste multiple links at once',
-        tint: colors.accent,
+        subtitle: 'Download many links at once',
+        tint: colors.primary,
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const BatchQueueScreen()),
@@ -210,7 +215,7 @@ class _ToolCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: spec.tint.withValues(alpha: 0.14),
+                color: colors.surfaceAlt,
                 borderRadius: AppRadii.r12,
               ),
               child: Icon(spec.icon, color: spec.tint, size: 24),

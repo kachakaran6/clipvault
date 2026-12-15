@@ -242,6 +242,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _AccentPickerSection(
                     isDark: AppColors.isDark(context),
                   ),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Pure black in dark mode',
+                      style: AppTypography.subtitle(context).copyWith(fontSize: 15),
+                    ),
+                    subtitle: Text(
+                      'Use true #000000 OLED background in dark mode',
+                      style: AppTypography.caption(context),
+                    ),
+                    value: ref.watch(pureBlackDarkProvider),
+                    onChanged: (v) {
+                      ref.read(pureBlackDarkProvider.notifier).setPureBlack(v);
+                    },
+                  ),
                 ],
               ),
             ),
