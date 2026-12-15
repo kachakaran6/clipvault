@@ -201,7 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Light / Dark segmented control (System option removed)
+                  // System / Light / Dark segmented control
                   Container(
                     height: 44,
                     padding: const EdgeInsets.all(3),
@@ -212,6 +212,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     child: Row(
                       children: [
+                        _buildThemeSegment(
+                          context,
+                          'System',
+                          Icons.brightness_auto_rounded,
+                          ThemeMode.system,
+                          themeMode,
+                        ),
                         _buildThemeSegment(
                           context,
                           'Light',
@@ -228,6 +235,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text('ACCENT COLOR', style: AppTypography.overline(context)),
+                  const SizedBox(height: 10),
+                  _AccentPickerSection(
+                    isDark: AppColors.isDark(context),
                   ),
                 ],
               ),
@@ -827,6 +840,139 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AccentPickerSection extends ConsumerWidget {
+  final bool isDark;
+  const _AccentPickerSection({required this.isDark});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(accentThemeProvider);
+    final colors = AppColors.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final accent in AppAccentTheme.values) ...[
+                Semantics(
+                  label: 'Accent color ${accent.label}${selected == accent ? ', selected' : ''}',
+                  button: true,
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ref.read(accentThemeProvider.notifier).setAccentTheme(accent);
+                    },
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isDark ? accent.darkColor : accent.lightColor,
+                            border: selected == accent
+                                ? Border.all(color: colors.textPrimary, width: 2.5)
+                                : null,
+                          ),
+                          child: selected == accent
+                              ? Icon(
+                                  Icons.check_rounded,
+                                  color: isDark ? Colors.black : Colors.white,
+                                  size: 20,
+                                )
+                              : null,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          accent.label.split(' ').first,
+                          style: AppTypography.caption(context).copyWith(
+                            fontSize: 11,
+                            fontWeight: selected == accent
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: selected == accent
+                                ? colors.primary
+                                : colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: colors.surfaceAlt,
+            borderRadius: AppRadii.r14,
+            border: Border.all(color: colors.outline),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: AppRadii.r12,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.home_rounded, size: 16, color: colors.primary),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Home',
+                      style: AppTypography.caption(context).copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: AppRadii.r8,
+                  child: LinearProgressIndicator(
+                    value: 0.65,
+                    color: colors.primary,
+                    backgroundColor: colors.outline,
+                    minHeight: 6,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: colors.accent,
+                  borderRadius: AppRadii.r12,
+                ),
+                child: Text(
+                  'Save',
+                  style: AppTypography.caption(context).copyWith(
+                    color: colors.onAccent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
