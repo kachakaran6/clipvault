@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../../features/whatsapp_status/presentation/widgets/app_video_player_view.dart';
+import '../services/analytics_service.dart';
 import '../services/media_export_service.dart';
 
 class MediaLauncher {
@@ -144,12 +145,26 @@ class MediaLauncher {
     String? title,
     bool preferInApp = true,
   }) async {
+    if (filePath.startsWith('content://')) {
+      final exists = await MediaExportService.checkFileExists(filePath);
+      if (exists) {
+        await OpenFilex.open(filePath);
+        return true;
+      }
+    }
+
     final resolvedFile = await resolveExistingFile(filePath);
     final displayName = title != null && title.isNotEmpty
         ? title
         : p.basename(filePath);
 
     if (resolvedFile == null) {
+      AnalyticsService.captureError(
+        'media_file_not_found',
+        'File not found on device: $filePath',
+        null,
+        {'file_name': displayName},
+      );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

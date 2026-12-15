@@ -18,7 +18,9 @@ import '../../../core/compliance/content_authorization.dart';
 import '../../../core/storage/preferences_service.dart';
 import '../../../core/utils/media_launcher.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/services/download_notification_service.dart';
+import '../../../core/services/video_editor_service.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart' hide VideoUnavailableException;
 
 class ActiveDownloadState {
@@ -220,10 +222,28 @@ class DownloadController extends Notifier<ActiveDownloadState> {
         },
       );
 
+      var finalFile = savedFile;
+      if (clipStart != null && clipEnd != null && !option.isAudioOnly) {
+        try {
+          final trimmedPath = await VideoEditorService().trimVideo(
+            inputPath: savedFile.path,
+            start: clipStart,
+            end: clipEnd,
+          );
+          finalFile = File(trimmedPath);
+        } catch (trimErr, trimStack) {
+          AnalyticsService.captureError(
+            'clip_trim_after_download',
+            trimErr,
+            trimStack,
+          );
+        }
+      }
+
       final completedItem = initialItem.copyWith(
         status: DownloadStatus.completed,
-        filePath: savedFile.path,
-        fileSizeBytes: savedFile.existsSync() ? savedFile.lengthSync() : 0,
+        filePath: finalFile.path,
+        fileSizeBytes: finalFile.existsSync() ? finalFile.lengthSync() : 0,
         completedAt: DateTime.now(),
       );
 
@@ -244,7 +264,17 @@ class DownloadController extends Notifier<ActiveDownloadState> {
       // (Internal cooldown & action threshold handled natively by InAppReviewHelper)
       unawaited(PlayUpdateService.recordSuccessfulAction());
       unawaited(PlayUpdateService.tryRequestReview());
-    } catch (e) {
+    } catch (e, stack) {
+      AnalyticsService.captureError(
+        'youtube_download_failed',
+        e,
+        stack,
+        {
+          'platform': initialItem.platform,
+          'quality': option.label,
+          'container': option.container,
+        },
+      );
       unawaited(DownloadNotificationService.stop());
       if (downloader.isCancelled) {
         final cancelledItem = initialItem.copyWith(
