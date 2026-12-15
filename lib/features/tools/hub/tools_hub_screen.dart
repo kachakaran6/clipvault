@@ -144,7 +144,7 @@ class ToolsHubScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
           children: [
-            Text('Tools', style: AppTypography.headline(context)),
+            Text('Tools', style: AppTypography.title(context)),
             const SizedBox(height: 4),
             Text(
               'Edit, shrink and share your saves',

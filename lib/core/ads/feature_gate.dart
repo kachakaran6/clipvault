@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../storage/preferences_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'ad_config.dart';
 import 'ad_gate.dart';
 
@@ -16,11 +16,16 @@ class FeatureGateNotifier extends Notifier<Map<GatedFeature, DateTime>> {
 
   @override
   Map<GatedFeature, DateTime> build() {
-    final prefs = ref.watch(preferencesServiceProvider);
+    _load();
+    return const {};
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
     final now = DateTime.now();
     final map = <GatedFeature, DateTime>{};
     for (final f in GatedFeature.values) {
-      final ms = prefs.prefs.getInt('$_prefix${f.name}');
+      final ms = prefs.getInt('$_prefix${f.name}');
       if (ms != null) {
         final dt = DateTime.fromMillisecondsSinceEpoch(ms);
         if (dt.isAfter(now)) {
@@ -28,7 +33,7 @@ class FeatureGateNotifier extends Notifier<Map<GatedFeature, DateTime>> {
         }
       }
     }
-    return map;
+    state = map;
   }
 
   bool isUnlocked(GatedFeature feature) {
@@ -42,10 +47,10 @@ class FeatureGateNotifier extends Notifier<Map<GatedFeature, DateTime>> {
     GatedFeature feature, [
     Duration? duration,
   ]) async {
-    final prefs = ref.read(preferencesServiceProvider);
+    final prefs = await SharedPreferences.getInstance();
     final expiry =
         DateTime.now().add(duration ?? AdConfig.frequency.featureUnlockDuration);
-    await prefs.prefs.setInt(
+    await prefs.setInt(
       '$_prefix${feature.name}',
       expiry.millisecondsSinceEpoch,
     );

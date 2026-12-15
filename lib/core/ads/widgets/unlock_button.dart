@@ -27,7 +27,20 @@ class _UnlockButtonState extends ConsumerState<UnlockButton> {
     if (_isLoading) return;
     setState(() => _isLoading = true);
 
-    final shown = await AdService.instance.showRewarded(
+    if (!AdService.instance.isRewardedReady) {
+      AdService.instance.preloadRewarded();
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No ad available right now, try again in a minute.'),
+          ),
+        );
+      }
+      return;
+    }
+
+    AdService.instance.showRewarded(
       onUserEarnedReward: (_) async {
         await ref
             .read(featureGateProvider.notifier)
@@ -38,13 +51,6 @@ class _UnlockButtonState extends ConsumerState<UnlockButton> {
 
     if (mounted) {
       setState(() => _isLoading = false);
-      if (!shown) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No ad available right now, try again in a minute.'),
-          ),
-        );
-      }
     }
   }
 
