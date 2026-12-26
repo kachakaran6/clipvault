@@ -260,7 +260,7 @@ class AdConfig {
 
   // ─── Target & Privacy RequestConfiguration ────────────────────────────────
   static RequestConfiguration get requestConfiguration => RequestConfiguration(
-        maxAdContentRating: MaxAdContentRating.pg,
+        maxAdContentRating: MaxAdContentRating.t,
         tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
         testDeviceIds: kDebugMode ? testDeviceIds : const <String>[],
       );

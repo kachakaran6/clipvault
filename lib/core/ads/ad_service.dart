@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'ad_config.dart';
+import 'ad_logger.dart';
 
 final adServiceProvider = Provider<AdService>((ref) => AdService.instance);
 
@@ -161,10 +162,15 @@ class AdService {
         onAdLoaded: (ad) {
           _interstitialAd = ad;
           _isInterstitialLoading = false;
-          debugPrint('[AdService] Interstitial loaded ($targetUnitId).');
+          AdLogger.instance.onAdLoaded(AdFormatType.interstitial, adUnitId: targetUnitId);
         },
         onAdFailedToLoad: (error) {
-          debugPrint('[AdService] Interstitial failed ($targetUnitId): ${error.message}');
+          AdLogger.instance.onAdFailedToLoad(
+            AdFormatType.interstitial,
+            code: error.code,
+            message: error.message,
+            adUnitId: targetUnitId,
+          );
           _interstitialAd = null;
           _isInterstitialLoading = false;
           final fallback = AdConfig.fallbackInterstitialAdUnitId;
@@ -262,10 +268,15 @@ class AdService {
         onAdLoaded: (ad) {
           _rewardedAd = ad;
           _isRewardedLoading = false;
-          debugPrint('[AdService] Rewarded ad loaded ($targetUnitId).');
+          AdLogger.instance.onAdLoaded(AdFormatType.rewarded, adUnitId: targetUnitId);
         },
         onAdFailedToLoad: (error) {
-          debugPrint('[AdService] Rewarded ad failed ($targetUnitId): ${error.message}');
+          AdLogger.instance.onAdFailedToLoad(
+            AdFormatType.rewarded,
+            code: error.code,
+            message: error.message,
+            adUnitId: targetUnitId,
+          );
           _rewardedAd = null;
           _isRewardedLoading = false;
           final fallback = AdConfig.fallbackRewardedAdUnitId;

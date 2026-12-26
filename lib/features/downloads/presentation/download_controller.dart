@@ -287,7 +287,9 @@ class DownloadController extends Notifier<ActiveDownloadState> {
           isCompleted: false,
           errorMessage: 'Download cancelled.',
         );
-        await ref.read(downloadHistoryProvider.notifier).saveItem(cancelledItem);
+        await ref
+            .read(downloadHistoryProvider.notifier)
+            .deleteItem(initialItem.id, deleteFile: false);
       } else {
         final cleanMsg = e.toString().replaceFirst(RegExp(r'^(AppException|Exception):\s*'), '');
         final failedItem = initialItem.copyWith(
@@ -300,7 +302,9 @@ class DownloadController extends Notifier<ActiveDownloadState> {
           isCompleted: false,
           errorMessage: cleanMsg,
         );
-        await ref.read(downloadHistoryProvider.notifier).saveItem(failedItem);
+        await ref
+            .read(downloadHistoryProvider.notifier)
+            .deleteItem(initialItem.id, deleteFile: false);
       }
     } finally {
       _currentDownloader = null;

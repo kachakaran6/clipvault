@@ -43,7 +43,7 @@ class StreamDownloader {
   final YoutubeExplode _yt;
   final http.Client _httpClient;
 
-  // Single-stream state (legacy path)
+  // Active stream tracking (supports parallel video+audio downloads safely)
   StreamSubscription<List<int>>? _subscription;
   IOSink? _sink;
   File? _activeFile;
@@ -51,6 +51,10 @@ class StreamDownloader {
   File? _tempAudioFile;
   File? _tempDirectSourceFile;
   Timer? _watchdogTimer;
+  final List<StreamSubscription<List<int>>> _activeSubscriptions = [];
+  final List<IOSink> _activeSinks = [];
+  final List<Timer> _activeTimers = [];
+  final List<File> _activeFiles = [];
 
   // Shared Dio instance for segmented downloads
   late final Dio _dio;
@@ -95,22 +99,46 @@ class StreamDownloader {
     _isCancelled = true;
     _watchdogTimer?.cancel();
     _watchdogTimer = null;
+    for (final t in _activeTimers) {
+      t.cancel();
+    }
+    _activeTimers.clear();
+
     _subscription?.cancel();
     _subscription = null;
+    for (final sub in _activeSubscriptions) {
+      sub.cancel();
+    }
+    _activeSubscriptions.clear();
+
     try {
       _sink?.flush();
       _sink?.close();
     } catch (_) {}
     _sink = null;
+    for (final s in _activeSinks) {
+      try {
+        s.flush();
+        s.close();
+      } catch (_) {}
+    }
+    _activeSinks.clear();
 
     // Delete incomplete files
-    for (final f in [_activeFile, _tempVideoFile, _tempAudioFile, _tempDirectSourceFile]) {
+    for (final f in [
+      _activeFile,
+      _tempVideoFile,
+      _tempAudioFile,
+      _tempDirectSourceFile,
+      ..._activeFiles,
+    ]) {
       if (f != null && f.existsSync()) {
         try {
           f.deleteSync();
         } catch (_) {}
       }
     }
+    _activeFiles.clear();
   }
 
   // ---------------------------------------------------------------------------
@@ -775,31 +803,48 @@ class StreamDownloader {
     required Stopwatch stopwatch,
     required void Function(DownloadProgress) onProgress,
   }) async {
-    _activeFile = destinationFile;
-    _sink = destinationFile.openWrite();
+    _activeFiles.add(destinationFile);
+    final localSink = destinationFile.openWrite();
+    _activeSinks.add(localSink);
 
     var currentDownloaded = initialBytes;
     var lastSampleTime = stopwatch.elapsedMilliseconds;
     var lastSampleBytes = initialBytes;
     var lastChunkTime = stopwatch.elapsedMilliseconds;
     var currentSpeed = 0.0;
+    var sinkClosed = false;
+
+    Future<void> closeLocalSink() async {
+      if (sinkClosed) return;
+      sinkClosed = true;
+      _activeSinks.remove(localSink);
+      try {
+        await localSink.flush();
+      } catch (_) {}
+      try {
+        await localSink.close();
+      } catch (_) {}
+    }
 
     final stream = _yt.videos.streamsClient.get(streamInfo);
     final completer = Completer<void>();
 
-    _watchdogTimer?.cancel();
-    _watchdogTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    late final Timer localTimer;
+    StreamSubscription<List<int>>? localSub;
+
+    localTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_isCancelled || completer.isCompleted) {
         timer.cancel();
+        _activeTimers.remove(timer);
         return;
       }
       final elapsed = stopwatch.elapsedMilliseconds;
       if (elapsed - lastChunkTime > 25000) {
         timer.cancel();
-        _subscription?.cancel();
-        try {
-          _sink?.close();
-        } catch (_) {}
+        _activeTimers.remove(timer);
+        localSub?.cancel();
+        _activeSubscriptions.remove(localSub);
+        closeLocalSink();
         if (!completer.isCompleted) {
           completer.completeError(
             const AppException(
@@ -823,11 +868,12 @@ class StreamDownloader {
         ));
       }
     });
+    _activeTimers.add(localTimer);
 
-    _subscription = stream.listen(
+    localSub = stream.listen(
       (chunk) {
-        if (_isCancelled) return;
-        _sink?.add(chunk);
+        if (_isCancelled || sinkClosed) return;
+        localSink.add(chunk);
         currentDownloaded += chunk.length;
         lastChunkTime = stopwatch.elapsedMilliseconds;
 
@@ -860,36 +906,43 @@ class StreamDownloader {
           ));
         }
       },
-      onError: (error) {
-        _watchdogTimer?.cancel();
-        _watchdogTimer = null;
-        _sink?.close();
-        if (_isCancelled) {
-          completer.completeError(const DownloadCancelledException());
-        } else {
-          completer.completeError(AppException('Download stream error: $error'));
+      onError: (error) async {
+        localTimer.cancel();
+        _activeTimers.remove(localTimer);
+        _activeSubscriptions.remove(localSub);
+        await closeLocalSink();
+        if (!completer.isCompleted) {
+          if (_isCancelled) {
+            completer.completeError(const DownloadCancelledException());
+          } else {
+            completer.completeError(AppException('Download stream error: $error'));
+          }
         }
       },
       onDone: () async {
-        _watchdogTimer?.cancel();
-        _watchdogTimer = null;
-        await _sink?.flush();
-        await _sink?.close();
-        _sink = null;
-        if (_isCancelled) {
-          completer.completeError(const DownloadCancelledException());
-        } else {
-          completer.complete();
+        localTimer.cancel();
+        _activeTimers.remove(localTimer);
+        _activeSubscriptions.remove(localSub);
+        await closeLocalSink();
+        if (!completer.isCompleted) {
+          if (_isCancelled) {
+            completer.completeError(const DownloadCancelledException());
+          } else {
+            completer.complete();
+          }
         }
       },
       cancelOnError: true,
     );
+    _activeSubscriptions.add(localSub);
 
     try {
       await completer.future;
     } finally {
-      _watchdogTimer?.cancel();
-      _watchdogTimer = null;
+      localTimer.cancel();
+      _activeTimers.remove(localTimer);
+      _activeSubscriptions.remove(localSub);
+      _activeFiles.remove(destinationFile);
     }
   }
 

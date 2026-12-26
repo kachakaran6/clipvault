@@ -85,27 +85,24 @@ class MediaLauncher {
         }
       } catch (_) {}
 
-      // Fallback 2: Public Download / VideoDownloader subfolder
-      try {
-        final subFolder = File(p.join('/storage/emulated/0/Download/VideoDownloader', name));
-        if (subFolder.existsSync() && subFolder.lengthSync() > 0) {
-          return subFolder;
-        }
-        if (await MediaExportService.checkFileExists(subFolder.path)) {
-          return subFolder;
-        }
-      } catch (_) {}
-
-      // Fallback 3: Standard public Movies / VideoDownloader directory
-      try {
-        final moviesFile = File(p.join('/storage/emulated/0/Movies/VideoDownloader', name));
-        if (moviesFile.existsSync() && moviesFile.lengthSync() > 0) {
-          return moviesFile;
-        }
-        if (await MediaExportService.checkFileExists(moviesFile.path)) {
-          return moviesFile;
-        }
-      } catch (_) {}
+      // Fallback 2: Public Download / ClipVault & VideoDownloader subfolders
+      for (final folder in [
+        '/storage/emulated/0/Download/ClipVault',
+        '/storage/emulated/0/Download/VideoDownloader',
+        '/storage/emulated/0/Movies/ClipVault',
+        '/storage/emulated/0/Movies/VideoDownloader',
+        '/storage/emulated/0/Music/ClipVault',
+      ]) {
+        try {
+          final subFile = File(p.join(folder, name));
+          if (subFile.existsSync() && subFile.lengthSync() > 0) {
+            return subFile;
+          }
+          if (await MediaExportService.checkFileExists(subFile.path)) {
+            return subFile;
+          }
+        } catch (_) {}
+      }
 
       // Fallback 4: App external storage directory
       try {
@@ -145,6 +142,21 @@ class MediaLauncher {
     String? title,
     bool preferInApp = true,
   }) async {
+    if (filePath.trim().isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Download "${title ?? 'media'}" did not complete. Please remove or re-download it.',
+            ),
+            backgroundColor: Colors.redAccent.shade700,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return false;
+    }
+
     if (filePath.startsWith('content://')) {
       final exists = await MediaExportService.checkFileExists(filePath);
       if (exists) {

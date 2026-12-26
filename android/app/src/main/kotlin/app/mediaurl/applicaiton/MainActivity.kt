@@ -1527,11 +1527,20 @@ class MainActivity : FlutterActivity() {
             val publicDownloads = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), fileName)
             if (publicDownloads.exists() && publicDownloads.length() > 0L) return true
 
+            val publicClipVault = File(File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "ClipVault"), fileName)
+            if (publicClipVault.exists() && publicClipVault.length() > 0L) return true
+
             val publicDlSub = File(File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "VideoDownloader"), fileName)
             if (publicDlSub.exists() && publicDlSub.length() > 0L) return true
 
+            val moviesClipVault = File(File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "ClipVault"), fileName)
+            if (moviesClipVault.exists() && moviesClipVault.length() > 0L) return true
+
             val moviesFile = File(File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "VideoDownloader"), fileName)
             if (moviesFile.exists() && moviesFile.length() > 0L) return true
+
+            val musicClipVault = File(File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "ClipVault"), fileName)
+            if (musicClipVault.exists() && musicClipVault.length() > 0L) return true
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val projection = arrayOf(MediaStore.MediaColumns._ID)
@@ -1541,6 +1550,9 @@ class MainActivity : FlutterActivity() {
                     if (it.count > 0) return true
                 }
                 contentResolver.query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, projection, selection, selectionArgs, null)?.use {
+                    if (it.count > 0) return true
+                }
+                contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, projection, selection, selectionArgs, null)?.use {
                     if (it.count > 0) return true
                 }
             }
