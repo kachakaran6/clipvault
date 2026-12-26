@@ -138,7 +138,7 @@ class AdConfig {
     nativePoolSize: 3,
     interstitialCooldown: Duration(seconds: 90),
     maxInterstitialsPerDay: 20,
-    tabSwitchInterval: 4,
+    tabSwitchInterval: 2,
     libraryOpenInterval: 3,
     appOpenBackgroundCooldown: Duration(seconds: 30),
     maxAppOpensPerDay: 4,

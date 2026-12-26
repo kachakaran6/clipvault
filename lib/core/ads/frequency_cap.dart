@@ -157,6 +157,31 @@ class FrequencyCapService {
     return true;
   }
 
+  /// Checks whether a tab-switch interstitial is allowed (respects 90s cooldown & daily cap).
+  bool canShowTabSwitchInterstitial({bool bypassCooldowns = false}) {
+    if (bypassCooldowns || isTestBypassEnabled) {
+      return true;
+    }
+
+    final now = DateTime.now();
+    final lastTimeStr = _prefs.getString(_keyLastInterstitialTime);
+    if (lastTimeStr != null) {
+      final lastTime = DateTime.tryParse(lastTimeStr);
+      if (lastTime != null &&
+          now.difference(lastTime) < AdConfig.frequency.interstitialCooldown) {
+        return false;
+      }
+    }
+
+    final todayStr = _todayKey(now);
+    final savedDate = _prefs.getString(_keyInterstitialDate);
+    final dailyCount = (savedDate == todayStr)
+        ? (_prefs.getInt(_keyInterstitialDailyCount) ?? 0)
+        : 0;
+
+    return dailyCount < AdConfig.frequency.maxInterstitialsPerDay;
+  }
+
   /// Record that an interstitial was displayed.
   Future<void> recordInterstitialShown() async {
     final now = DateTime.now();

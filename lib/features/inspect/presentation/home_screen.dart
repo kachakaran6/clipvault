@@ -377,7 +377,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         onDestinationSelected: (index) {
           const screens = ['home', 'tools', 'status', 'library', 'settings'];
           if (index >= 0 && index < screens.length) {
-            ref.read(interstitialManagerProvider).setActiveScreen(screens[index]);
+            ref
+                .read(interstitialManagerProvider)
+                .onTabSwitched(context, screens[index]);
           }
           setState(() {
             _currentTab = index;

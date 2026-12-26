@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'ad_config.dart';
 import 'ad_gate.dart';
 import 'ad_service.dart';
 import 'frequency_cap.dart';
@@ -23,6 +24,7 @@ class InterstitialManager {
   bool _isModalOrSheetOpen = false;
   bool _pendingAfterSheetClosed = false;
   String _activeScreen = 'home';
+  int _tabSwitchCount = 0;
   Timer? _idleTimer;
 
   InterstitialManager(this._ref, this._adService, this._frequencyCap);
@@ -30,6 +32,28 @@ class InterstitialManager {
   void setActiveScreen(String screen) {
     _activeScreen = screen.toLowerCase();
     _cancelPendingInterstitial();
+  }
+
+  /// Records a tab/screen switch and shows an interstitial every [AdConfig.frequency.tabSwitchInterval] switches (default: 2).
+  Future<void> onTabSwitched(BuildContext context, String newScreen) async {
+    final target = newScreen.toLowerCase();
+    if (target == _activeScreen) return;
+    _activeScreen = target;
+    _cancelPendingInterstitial();
+
+    _tabSwitchCount++;
+    final interval = AdConfig.frequency.tabSwitchInterval;
+    if (interval <= 0 || _tabSwitchCount % interval != 0) return;
+
+    if (!context.mounted) return;
+    final adsEnabled = _ref.read(adsEnabledProvider);
+    if (!adsEnabled || _isModalOrSheetOpen) return;
+    if (target == 'settings') return;
+
+    if (!_frequencyCap.canShowTabSwitchInterstitial()) return;
+
+    await _adService.showInterstitialIfEligible(context: context);
+    await _frequencyCap.recordInterstitialShown();
   }
 
   void setModalOrSheetOpen(bool isOpen, [BuildContext? context]) {
