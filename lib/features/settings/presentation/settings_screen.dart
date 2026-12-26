@@ -201,8 +201,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                   // Light / Dark toggle
                   Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.all(3),
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
                       color: colors.surfaceAlt,
                       borderRadius: AppRadii.r16,
@@ -626,6 +626,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         borderRadius: AppRadii.r12,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           decoration: BoxDecoration(
             color: isSelected ? colors.primary : Colors.transparent,
             borderRadius: AppRadii.r12,
