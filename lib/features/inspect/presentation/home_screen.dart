@@ -28,6 +28,8 @@ import '../../whatsapp_status/presentation/whatsapp_status_screen.dart';
 import 'album_details_sheet.dart';
 import 'inspect_controller.dart';
 import 'video_details_sheet.dart';
+import 'widgets/editorial_dropzone_card.dart';
+import 'widgets/editorial_tools_grid.dart';
 import '../../../core/ecosystem/play_update_service.dart';
 import '../../../core/services/share_receiver_service.dart';
 import '../../../core/ads/widgets/banner_ad_widget.dart';
@@ -448,7 +450,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ],
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
           // ─── Clipboard Detected Banner ─────────────────────────────────────
           if (_clipboardDetectedUrl != null && !_dismissedClipboardBanner) ...[
@@ -506,174 +508,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             const SizedBox(height: 16),
           ],
 
-          // ─── 2) Smart Paste Bar (A1: No grey rectangle, clean pill) ──────
-          Container(
-            height: 56,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: AppRadii.rPill,
-              border: Border.all(
-                color: _validationError != null ? colors.error : colors.outline,
-                width: 1.0,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.only(left: 14, right: 8),
-            child: Row(
-              children: [
-                Icon(Icons.link_rounded, color: colors.primary, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _urlController,
-                    focusNode: _focusNode,
-                    style: AppTypography.body(context),
-                    decoration: InputDecoration(
-                      filled: false,
-                      fillColor: Colors.transparent,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                      hintText: 'Search or paste a link...',
-                      hintStyle: AppTypography.body(context, color: colors.textTertiary),
-                    ),
-                    onSubmitted: (_) => _inspectAndDownload(),
-                  ),
-                ),
-                // Trailing: Clear button when text exists; "Paste" chip when empty
-                if (_urlController.text.isNotEmpty)
-                  IconButton(
-                    icon: const Icon(Icons.clear_rounded, size: 20),
-                    color: colors.textSecondary,
-                    tooltip: 'Clear',
-                    onPressed: () {
-                      _urlController.clear();
-                      setState(() {
-                        _detectedPlatform = MediaPlatform.unsupported;
-                        _validationError = null;
-                      });
-                    },
-                  )
-                else
-                  Material(
-                    color: colors.primaryContainer,
-                    borderRadius: AppRadii.rPill,
-                    child: InkWell(
-                      onTap: _pasteFromClipboard,
-                      borderRadius: AppRadii.rPill,
-                      child: Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.content_paste_rounded, size: 16, color: colors.primary),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Paste',
-                              style: AppTypography.caption(context).copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          // ─── 2) Editorial Smart Link Dropzone Hero Card ────────────────────
+          EditorialDropzoneCard(
+            urlController: _urlController,
+            focusNode: _focusNode,
+            orbState: orbState,
+            downloadProgress: activeDownload.progress?.progress ?? 0.0,
+            speedBytesPerSecond: activeDownload.progress?.speedBytesPerSecond,
+            errorText: _validationError ?? inspectState.errorMessage,
+            detectedCategoryBadge: _detectedPlatform != MediaPlatform.unsupported
+                ? CategoryBadge(category: _platformToCategory(_detectedPlatform))
+                : null,
+            onPaste: _pasteFromClipboard,
+            onClear: () {
+              _urlController.clear();
+              setState(() {
+                _detectedPlatform = MediaPlatform.unsupported;
+                _validationError = null;
+              });
+            },
+            onPrimaryAction: () {
+              if (activeDownload.isDownloading) {
+                setState(() => _currentTab = 3);
+              } else if (_urlController.text.trim().isNotEmpty) {
+                _inspectAndDownload();
+              } else if (_clipboardDetectedUrl != null) {
+                _urlController.text = _clipboardDetectedUrl!;
+                _inspectAndDownload();
+              } else {
+                _pasteFromClipboard();
+              }
+            },
           ),
 
-          // Error message if any
-          if (_validationError != null || inspectState.errorMessage != null) ...[
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  Icon(Icons.error_outline_rounded, size: 16, color: colors.error),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      _validationError ?? inspectState.errorMessage ?? '',
-                      style: AppTypography.caption(context).copyWith(
-                        color: colors.error,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-
-          // Category Auto-Detection Badge
-          if (_detectedPlatform != MediaPlatform.unsupported) ...[
-            const SizedBox(height: 12),
-            Center(
-              child: CategoryBadge(
-                category: _platformToCategory(_detectedPlatform),
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 32),
-
-          // ─── Ad Above Progress Circle (when downloading) ─────────────────
+          // ─── Ad Above Progress (when downloading) ──────────────────────────
           if (activeDownload.isDownloading) ...[
+            const SizedBox(height: 16),
             NativeAdCard(
               height: 220,
               onRemoveAdsTap: () => setState(() => _currentTab = 4),
             ),
-            const SizedBox(height: 16),
           ],
 
-          // ─── 3) Save Orb Hero Control (A3: 32dp above, 24dp below) ────────
+          const SizedBox(height: 20),
+
+          // ─── 3) Category Chips (Wrap-safe at 200% text scale) ─────────────
           Center(
-            child: SaveOrb(
-              state: orbState,
-              progress: activeDownload.progress?.progress ?? 0.0,
-              speedText: activeDownload.progress != null
-                  ? Formatters.formatSpeed(activeDownload.progress!.speedBytesPerSecond)
-                  : null,
-              onTap: () {
-                if (activeDownload.isDownloading) {
-                  setState(() => _currentTab = 3);
-                } else if (_urlController.text.trim().isNotEmpty) {
-                  _inspectAndDownload();
-                } else if (_clipboardDetectedUrl != null) {
-                  _urlController.text = _clipboardDetectedUrl!;
-                  _inspectAndDownload();
-                } else {
-                  _pasteFromClipboard();
-                }
-              },
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                _buildQuickChip(context, MediaCategory.video, 'Video'),
+                _buildQuickChip(context, MediaCategory.clips, 'Clips'),
+                _buildQuickChip(context, MediaCategory.music, 'Music'),
+              ],
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
 
-          // ─── 4) Category Chips (A4: 40dp height, 8dp dot, 12dp spacing) ───
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildQuickChip(context, MediaCategory.video, 'Video'),
-              const SizedBox(width: 12),
-              _buildQuickChip(context, MediaCategory.clips, 'Clips'),
-              const SizedBox(width: 12),
-              _buildQuickChip(context, MediaCategory.music, 'Music'),
-            ],
+          // ─── 4) Editorial Tools Shortcut 2x2 Grid ─────────────────────────
+          EditorialToolsGrid(
+            onSeeAllTools: () => setState(() => _currentTab = 1),
           ),
 
           // ─── Active Downloads Section ────────────────────────────────────
@@ -711,7 +608,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           // ─── Native Ad Card (Above Recently Saved) ───────────────────────
           NativeAdCard(
             height: 260,
-            onRemoveAdsTap: () => setState(() => _currentTab = 3),
+            onRemoveAdsTap: () => setState(() => _currentTab = 4),
           ),
 
           const SizedBox(height: 16),
@@ -775,7 +672,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   color: colors.accent,
                                   shape: const CircleBorder(),
                                   child: InkWell(
-                                    onTap: () => MediaLauncher.openFile(item.filePath),
+                                    onTap: () => MediaLauncher.openMedia(
+                                      context,
+                                      item.filePath,
+                                      title: item.title,
+                                    ),
                                     customBorder: const CircleBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
