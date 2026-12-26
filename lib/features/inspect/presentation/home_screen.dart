@@ -627,8 +627,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               description: 'Save videos, short clips, music and status media quickly from any link.',
             ),
           ] else ...[
-            SizedBox(
-              height: 156,
+            Builder(
+              builder: (context) {
+                final textScale =
+                    MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
+                final recentRowHeight = 160 + (textScale - 1.0) * 44;
+                return SizedBox(
+                  height: recentRowHeight,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -704,6 +709,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   );
                 },
               ),
+            );
+              },
             ),
           ],
 
@@ -730,8 +737,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       borderRadius: AppRadii.rPill,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? categoryColor.withValues(alpha: 0.15) : colors.surface,
           borderRadius: AppRadii.rPill,

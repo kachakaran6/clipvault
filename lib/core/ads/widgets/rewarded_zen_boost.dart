@@ -162,17 +162,20 @@ class _RewardedZenBoostCardState extends ConsumerState<RewardedZenBoostCard> {
               onPressed: _isLoading ? null : () => _handleWatchAd(isPriorityQueue: false),
               style: FilledButton.styleFrom(
                 backgroundColor: colors.accent,
-                foregroundColor: Colors.black,
+                foregroundColor: colors.onAccent,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               child: _isLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colors.onAccent,
+                      ),
                     )
                   : const Text('Unlock', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             ),
@@ -190,13 +193,15 @@ class _RewardedZenBoostCardState extends ConsumerState<RewardedZenBoostCard> {
           color: colors.outline,
           width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppColors.isDark(context)
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -285,16 +290,19 @@ class _RewardedZenBoostCardState extends ConsumerState<RewardedZenBoostCard> {
                 child: FilledButton.icon(
                   onPressed: _isLoading ? null : () => _handleWatchAd(isPriorityQueue: false),
                   icon: _isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.onAccent,
+                          ),
                         )
                       : const Icon(Icons.play_arrow_rounded, size: 18),
                   label: const Text('2h Ad-Free', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   style: FilledButton.styleFrom(
                     backgroundColor: colors.accent,
-                    foregroundColor: Colors.black,
+                    foregroundColor: colors.onAccent,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

@@ -222,7 +222,7 @@ class _WhatsAppStatusScreenState extends ConsumerState<WhatsAppStatusScreen>
     final colors = AppColors.of(context);
 
     return Container(
-      height: 44,
+      constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: colors.surfaceAlt,

@@ -157,17 +157,21 @@ class ToolsHubScreen extends ConsumerWidget {
                   .copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: 16),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: tools.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.05,
-              ),
-              itemBuilder: (ctx, i) => _ToolCard(spec: tools[i]),
+            LayoutBuilder(
+              builder: (ctx, constraints) {
+                final cardWidth = (constraints.maxWidth - 12) / 2;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final tool in tools)
+                      SizedBox(
+                        width: cardWidth,
+                        child: _ToolCard(spec: tool),
+                      ),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -203,6 +207,7 @@ class _ToolCard extends StatelessWidget {
       onTap: spec.onTap,
       borderRadius: AppRadii.r20,
       child: Container(
+        constraints: const BoxConstraints(minHeight: 132),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: colors.surface,
@@ -211,6 +216,7 @@ class _ToolCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(10),
@@ -220,7 +226,7 @@ class _ToolCard extends StatelessWidget {
               ),
               child: Icon(spec.icon, color: spec.tint, size: 24),
             ),
-            const Spacer(),
+            const SizedBox(height: 14),
             Text(
               spec.title,
               maxLines: 1,

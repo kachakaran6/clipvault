@@ -22,8 +22,6 @@ import '../../compliance/presentation/privacy_policy_screen.dart';
 import '../../compliance/presentation/terms_and_conditions_screen.dart';
 import '../../downloads/data/stream_downloader.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/foundation.dart';
-import '../../../core/ads/ad_doctor_screen.dart';
 import '../../../core/ads/widgets/banner_ad_widget.dart';
 import '../../../core/ads/ad_gate.dart';
 import '../../../core/ads/ad_service.dart';
@@ -203,7 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                   // System / Light / Dark segmented control
                   Container(
-                    height: 44,
+                    constraints: const BoxConstraints(minHeight: 44),
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       color: colors.surfaceAlt,
@@ -738,27 +736,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return AppCard(
       padding: const EdgeInsets.all(16),
-      borderColor: Colors.amber,
+      borderColor: colors.accent,
       backgroundColor: colors.surfaceAlt,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.bug_report_rounded, color: Colors.amber, size: 20),
+              Icon(Icons.bug_report_rounded, color: colors.accent, size: 20),
               const SizedBox(width: 8),
-              Text(
-                'Developer Ad & Monetization Panel',
-                style: AppTypography.subtitle(context).copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.amber,
+              Expanded(
+                child: Text(
+                  'Developer Ad & Monetization Panel',
+                  style: AppTypography.subtitle(context).copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colors.accent,
+                  ),
                 ),
               ),
             ],
           ),
           const Divider(height: 20),
           _buildDebugRow(context, 'Ads Master Gate:', adsEnabled ? 'ENABLED' : 'DISABLED',
-              adsEnabled ? Colors.greenAccent : Colors.redAccent),
+              adsEnabled ? colors.success : colors.error),
           _buildDebugRow(context, 'Promo Active:', promo.isUnlocked ? 'YES (${promo.label})' : 'NO'),
           if (promo.isUnlocked)
             _buildDebugRow(context, 'Promo Duration:', promo.statusDisplayLabel),

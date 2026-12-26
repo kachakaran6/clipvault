@@ -531,11 +531,11 @@ class _AlbumDetailsSheetState extends ConsumerState<AlbumDetailsSheet> {
                     // Action Button
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: totalSelected > 0 ? primaryColor : colors.surfaceAlt,
-                          foregroundColor: totalSelected > 0 ? Colors.white : colors.textTertiary,
+                          minimumSize: const Size(double.infinity, 50),
+                          backgroundColor: totalSelected > 0 ? colors.accent : colors.surfaceAlt,
+                          foregroundColor: totalSelected > 0 ? colors.onAccent : colors.textTertiary,
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),

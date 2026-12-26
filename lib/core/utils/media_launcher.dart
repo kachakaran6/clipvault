@@ -149,7 +149,7 @@ class MediaLauncher {
             content: Text(
               'Download "${title ?? 'media'}" did not complete. Please remove or re-download it.',
             ),
-            backgroundColor: Colors.redAccent.shade700,
+            backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -192,7 +192,7 @@ class MediaLauncher {
                 ),
               ],
             ),
-            backgroundColor: Colors.redAccent.shade700,
+            backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 4),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

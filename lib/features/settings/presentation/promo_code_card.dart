@@ -318,14 +318,14 @@ class _PromoCodeCardState extends ConsumerState<PromoCodeCard>
                       enabledBorder: OutlineInputBorder(
                         borderRadius: AppRadii.r12,
                         borderSide: BorderSide(
-                          color: _errorMessage != null ? Colors.redAccent : colors.outline,
+                          color: _errorMessage != null ? colors.error : colors.outline,
                           width: 1,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: AppRadii.r12,
                         borderSide: BorderSide(
-                          color: _errorMessage != null ? Colors.redAccent : colors.primary,
+                          color: _errorMessage != null ? colors.error : colors.primary,
                           width: 1.5,
                         ),
                       ),
@@ -342,7 +342,7 @@ class _PromoCodeCardState extends ConsumerState<PromoCodeCard>
                   onPressed: _isApplying ? null : _applyPromoCode,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colors.accent,
-                    foregroundColor: const Color(0xFF1E293B),
+                    foregroundColor: colors.onAccent,
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: AppRadii.r12),
                     textStyle: const TextStyle(fontWeight: FontWeight.bold),
@@ -389,13 +389,13 @@ class _PromoCodeCardState extends ConsumerState<PromoCodeCard>
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 14),
+                  Icon(Icons.error_outline_rounded, color: colors.error, size: 14),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       _errorMessage!,
                       style: AppTypography.caption(context).copyWith(
-                        color: Colors.redAccent,
+                        color: colors.error,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
