@@ -199,7 +199,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // System / Light / Dark segmented control
+                  // Light / Dark toggle
                   Container(
                     constraints: const BoxConstraints(minHeight: 44),
                     padding: const EdgeInsets.all(3),
@@ -212,24 +212,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                         _buildThemeSegment(
                           context,
-                          'System',
-                          Icons.brightness_auto_rounded,
-                          ThemeMode.system,
-                          themeMode,
-                        ),
-                        _buildThemeSegment(
-                          context,
                           'Light',
                           Icons.light_mode_rounded,
                           ThemeMode.light,
-                          themeMode,
+                          AppColors.isDark(context)
+                              ? ThemeMode.dark
+                              : ThemeMode.light,
                         ),
                         _buildThemeSegment(
                           context,
                           'Dark',
                           Icons.dark_mode_rounded,
                           ThemeMode.dark,
-                          themeMode,
+                          AppColors.isDark(context)
+                              ? ThemeMode.dark
+                              : ThemeMode.light,
                         ),
                       ],
                     ),
