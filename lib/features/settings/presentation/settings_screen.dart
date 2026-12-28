@@ -172,9 +172,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           borderRadius: AppRadii.r12,
                         ),
                         child: Icon(
-                          themeMode == ThemeMode.light
-                              ? Icons.light_mode_rounded
-                              : Icons.dark_mode_rounded,
+                          AppColors.isDark(context)
+                              ? Icons.dark_mode_rounded
+                              : Icons.light_mode_rounded,
                           color: colors.primary,
                           size: 20,
                         ),
@@ -185,53 +185,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Theme Mode',
+                              'Dark Mode',
                               style: AppTypography.subtitle(context).copyWith(fontSize: 15),
                             ),
                             Text(
-                              'Switch between Light and Dark mode',
+                              AppColors.isDark(context)
+                                  ? 'Dark theme active'
+                                  : 'Light theme active',
                               style: AppTypography.caption(context),
                             ),
                           ],
                         ),
                       ),
+                      Switch(
+                        value: AppColors.isDark(context),
+                        onChanged: (isDark) {
+                          HapticFeedback.lightImpact();
+                          ref.read(themeModeProvider.notifier).setThemeMode(
+                                isDark ? ThemeMode.dark : ThemeMode.light,
+                              );
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
-
-                  // Light / Dark toggle
-                  Container(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceAlt,
-                      borderRadius: AppRadii.r16,
-                      border: Border.all(color: colors.outline),
-                    ),
-                    child: Row(
-                      children: [
-                        _buildThemeSegment(
-                          context,
-                          'Light',
-                          Icons.light_mode_rounded,
-                          ThemeMode.light,
-                          AppColors.isDark(context)
-                              ? ThemeMode.dark
-                              : ThemeMode.light,
-                        ),
-                        _buildThemeSegment(
-                          context,
-                          'Dark',
-                          Icons.dark_mode_rounded,
-                          ThemeMode.dark,
-                          AppColors.isDark(context)
-                              ? ThemeMode.dark
-                              : ThemeMode.light,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
+                  const Divider(height: 1),
+                  const SizedBox(height: 14),
                   Text('ACCENT COLOR', style: AppTypography.overline(context)),
                   const SizedBox(height: 10),
                   _AccentPickerSection(
@@ -603,64 +582,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Text(
         title,
         style: AppTypography.overline(context),
-      ),
-    );
-  }
-
-  Widget _buildThemeSegment(
-    BuildContext context,
-    String label,
-    IconData icon,
-    ThemeMode mode,
-    ThemeMode currentMode,
-  ) {
-    final colors = AppColors.of(context);
-    final isSelected = currentMode == mode;
-
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          ref.read(themeModeProvider.notifier).setThemeMode(mode);
-        },
-        borderRadius: AppRadii.r12,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? colors.primary : Colors.transparent,
-            borderRadius: AppRadii.r12,
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: colors.primary.withValues(alpha: 0.3),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: isSelected ? colors.onPrimary : colors.textSecondary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: AppTypography.caption(context).copyWith(
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? colors.onPrimary : colors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
